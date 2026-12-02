@@ -1953,7 +1953,7 @@ build, and the pipeline reads them without tailor.</p>
 <p>Add a check so a config change can never be committed without regenerating:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>tailor<span class="w"> </span><span class="nb">export</span><span class="w"> </span>--check
 </code></pre></div>
-<p><code>--check</code> renders to a temporary directory and compares against the committed files, exiting non-zero
+<p><code>--check</code> compares freshly rendered configs against the committed files, exiting non-zero
 on any <strong>changed</strong>, <strong>missing</strong>, or <strong>extra</strong> (stale) file — without writing anything. Wire it into a
 pre-commit hook and a PR CI job:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># PR pipeline step</span>
@@ -1965,17 +1965,19 @@ one-liner.</p>
 <p>The exported <code>&lt;slug&gt;.yaml</code> is only the Image Customizer <strong>config</strong>. Everything else in an IC
 invocation — the base image, <code>--rpm-source</code>, <code>--tools-dir</code>, output format, and any signing — is not in
 the config and is provided by the pipeline. This is deliberate: the config is portable and static, so
-<code>tailor export</code> renders any cell whose config is complete, and the pipeline owns the invocation using
+<code>tailor export</code> renders the IC config, and the pipeline owns the invocation using
 its own approved machinery.</p>
 <p>A minimal pipeline call per cell looks like:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>imagecustomizer<span class="w"> </span><span class="se">\</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>imagecustomizer<span class="w"> </span>customize<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--config-file<span class="w"> </span>rendered/&lt;slug&gt;.yaml<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--image-file<span class="w"> </span>&lt;base-for-that-cell&gt;<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--output-image-file<span class="w"> </span>out/&lt;slug&gt;.&lt;ext&gt;<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--output-image-format<span class="w"> </span>&lt;format&gt;
 </code></pre></div>
-<p>Pin the Image Customizer image the pipeline runs to the digest in your committed <code>tailor.lock</code> so it
-matches what tailor resolved.</p>
+<p><code>export</code> is offline: it does not resolve toolchain or base digests, nor substitute
+<code>${inputs.&lt;name&gt;}</code> producer paths. If your config uses producer inputs, supply the concrete
+artifact paths in the pipeline rather than treating the exported tokens as self-contained YAML.
+Choose the pipeline's IC image independently of tailor's toolchain settings.</p>
 
 
 

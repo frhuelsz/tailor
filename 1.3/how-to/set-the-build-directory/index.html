@@ -1924,7 +1924,8 @@
 specific filesystem without changing the committed <code>tailor.yaml</code>.</p>
 <h2 id="safety-guard">Safety guard<a class="headerlink" href="#safety-guard" title="Permanent link">&para;</a></h2>
 <p>tailor refuses a build directory that is the filesystem root, a protected system directory such as
-<code>/etc</code>, <code>/usr</code>, or <code>/var</code>, or <code>$HOME</code>. Use a dedicated scratch directory instead.</p>
+<code>/etc</code>, <code>/usr</code>, or <code>/var</code>, <code>$HOME</code>, or an ancestor of the current working directory. The check
+resolves symlinks and does <strong>not</strong> require a separate filesystem. Use a dedicated scratch directory.</p>
 <p>Related: <a href="../use-a-tools-dir/">Use a tools dir for sealed images</a>; see the
 <a href="../../reference/tailor-yaml/"><code>tailor.yaml</code> reference</a>.</p>
 

@@ -78,7 +78,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#pin-the-image-customizer-version" class="md-skip">
+        <a href="#select-an-image-customizer-tag" class="md-skip">
           Skip to content
         </a>
       
@@ -912,24 +912,6 @@
         
       
       
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Pin the Image Customizer version
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -946,47 +928,6 @@
   
 
       </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#freeze-and-refresh-the-lockfile-preview" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Freeze and refresh the lockfile (preview)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#build-reproducibly-from-the-lock" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Build reproducibly from the lock
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
       
     </li>
   
@@ -1838,36 +1779,6 @@
     
   
   
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#freeze-and-refresh-the-lockfile-preview" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Freeze and refresh the lockfile (preview)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#build-reproducibly-from-the-lock" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Build reproducibly from the lock
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
 </nav>
                   </div>
                 </div>
@@ -1886,61 +1797,32 @@
   
 
 
-<h1 id="pin-the-image-customizer-version">Pin the Image Customizer version<a class="headerlink" href="#pin-the-image-customizer-version" title="Permanent link">&para;</a></h1>
-<p>Pin Image Customizer in <code>tailor.yaml</code> under <code>toolchains:</code>.</p>
+<h1 id="select-an-image-customizer-tag">Select an Image Customizer tag<a class="headerlink" href="#select-an-image-customizer-tag" title="Permanent link">&para;</a></h1>
+<p>Choose the workspace's default Image Customizer container in <code>tailor.yaml</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">schemaVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nt">toolchains</span><span class="p">:</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">default</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ic-1.3</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">entries</span><span class="p">:</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ic-1.3</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">      </span><span class="nt">container</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mcr.microsoft.com/azurelinux/imagecustomizer</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">      </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">"1.3.0"</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nt">toolchains</span><span class="p">:</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">default</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ic</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">entries</span><span class="p">:</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ic</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="nt">container</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mcr.microsoft.com/azurelinux/imagecustomizer</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">      </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">"1.3.0"</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">      </span><span class="nt">pull</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">missing</span>
 </code></pre></div>
-<p><code>tag</code> defaults to <code>version</code>, or to <code>latest</code> when neither <code>tag</code> nor <code>version</code> is set. Use <code>tag</code> if the registry tag is not the version string:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">toolchains</span><span class="p">:</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">default</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nightly</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">entries</span><span class="p">:</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nightly</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">      </span><span class="nt">container</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mcr.microsoft.com/azurelinux/imagecustomizer</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">      </span><span class="nt">tag</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">latest</span>
+<p><code>version</code> is SemVer metadata and supplies the registry tag if <code>tag</code> is absent. An explicit
+<code>tag</code> takes precedence; with neither field, the tag is <code>latest</code>. Images may choose another named
+toolchain with <code>toolchain: &lt;name&gt;</code>. <code>pull: missing</code> (default) normally uses a local image, then
+resolves/pulls from the registry if absent; <code>always</code> requests a pull, while <code>never</code> normally
+requires a local image. The policy applies to this container source, not separately declared
+registry base images.</p>
+<p>Tags, <strong>including version-shaped tags</strong>, can move. Selecting <code>version: "1.3.0"</code> or
+<code>tag: "1.3.0"</code> does not guarantee identical bytes on later machines or runs. To inspect the
+current resolution, run <code>tailor resolve</code> with a reachable engine (it may contact registries):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>tailor<span class="w"> </span>resolve
 </code></pre></div>
-<p>An image can select a non-default toolchain:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># db/image.yaml</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">db</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nt">toolchain</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ic-1.3</span>
-</code></pre></div>
-<h2 id="freeze-and-refresh-the-lockfile-preview">Freeze and refresh the lockfile <em>(preview)</em><a class="headerlink" href="#freeze-and-refresh-the-lockfile-preview" title="Permanent link">&para;</a></h2>
-<blockquote>
-<p><strong>Preview feature.</strong> <code>tailor lock</code>, <code>tailor update</code>, and <code>tailor build --locked</code> are gated behind
-the <code>lock-preview</code> Cargo feature and are <strong>absent from default builds</strong> (lockfile enforcement is not
-yet implemented). Install with <code>cargo install --features lock-preview</code> to use the commands below.</p>
-</blockquote>
-<p><code>tailor.lock</code> records the exact digest each toolchain (and base image) resolves to, so every machine
-builds the same inputs.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># First time — resolve everything and write the lock:</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>tailor<span class="w"> </span>lock
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Add a new image/toolchain later — lock keeps existing pins and resolves only the new inputs:</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>tailor<span class="w"> </span>lock
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Deliberately move every pin to the latest digest:</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>tailor<span class="w"> </span>update
-</code></pre></div>
-<p><code>lock</code> is a <strong>freeze</strong>: inputs already pinned keep their digests, so re-running it is idempotent and
-never silently moves a pin. <code>update</code> re-resolves <strong>everything</strong> to the latest digest — use it when you
-intend to move up.</p>
-<h2 id="build-reproducibly-from-the-lock">Build reproducibly from the lock<a class="headerlink" href="#build-reproducibly-from-the-lock" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>tailor<span class="w"> </span>build<span class="w"> </span>--locked
-</code></pre></div>
-<p><code>--locked</code> requires a complete lock and fails on any missing entry or registry drift, so a CI build
-never silently resolves something new.</p>
-<blockquote>
-<p><strong>Local images.</strong> A local-only Image Customizer image (a fresh <code>docker build</code> that was never pushed,
-so it has no registry digest) can't be pinned and is omitted from <code>tailor.lock</code>; reproducibility then
-depends on the local image tag you built. A local image that <em>does</em> carry a repo digest is still
-locked. See <a href="../use-a-local-ic-image/">Use a locally-built Image Customizer image</a>.</p>
-</blockquote>
+<p>It prints a YAML summary of resolved inputs to stdout without building or writing files.
+Results from a later run may differ if a tag changes. See
+<a href="../../reference/tailor-yaml/#pull-policy">Pull policy</a> and
+the <a href="../../reference/cli/#tailor-resolve-images">CLI reference</a>.</p>
 
 
 

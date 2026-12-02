@@ -1953,56 +1953,62 @@
 
 
 <h1 id="base-images">Base images<a class="headerlink" href="#base-images" title="Permanent link">&para;</a></h1>
-<p>A base image is the OS image Image Customizer modifies. tailor offers four ways to declare one, but
-they split into two fundamentally different acquisition models — and the choice matters more for
-reproducibility than for convenience.</p>
+<p>A base image is the OS image Image Customizer modifies. tailor supports five sources. Registry
+images resolve to digests for a run; file and workspace-image sources consume local artifacts.</p>
 <h2 id="registry-bases-vs-file-bases">Registry bases vs. file bases<a class="headerlink" href="#registry-bases-vs-file-bases" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Kind</th>
-<th>Who fetches</th>
+<th>Who supplies it</th>
 <th>Build input</th>
-<th>Reproducible everywhere</th>
+<th>Portability</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>oci</code>, <code>azureLinux</code></td>
 <td>Image Customizer, at build time</td>
-<td>a registry digest (<code>--image</code>)</td>
-<td>needs the <code>input-image-oci</code> preview + a cache dir</td>
+<td>resolved registry digest (<code>--image</code>)</td>
+<td>requires IC's <code>input-image-oci</code> preview flag and a cache dir</td>
 </tr>
 <tr>
 <td><code>path</code></td>
 <td>you</td>
-<td>a local file (<code>--image-file</code>)</td>
-<td>yes, but the path is repeated per image</td>
+<td>local file (<code>--image-file</code>)</td>
+<td>requires the same file at the declared path on each machine</td>
 </tr>
 <tr>
 <td><code>ref</code> (catalogue)</td>
 <td><code>tailor bases download</code> <strong>or</strong> a CI feed</td>
-<td>a local file (<code>--image-file</code>)</td>
-<td>yes, file-based, CI-parity</td>
+<td>local file (<code>--image-file</code>)</td>
+<td>requires the same file in the named slot</td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td>another workspace image</td>
+<td>paired producer artifact (<code>--image-file</code>)</td>
+<td>requires the producer build; see <a href="../../how-to/build-dependent-images/">dependent images</a></td>
 </tr>
 </tbody>
 </table>
-<p>The <code>oci</code>/<code>azureLinux</code> kinds are great for a quick dev build straight off a registry. But they pull
-<em>at build time</em>, behind an IC preview feature, into a writable cache — exactly what a locked-down
-pipeline cannot do, and not pinned to one verified artifact. A <code>path</code> base avoids that, but every
+<p>The <code>oci</code>/<code>azureLinux</code> kinds are useful for dev builds straight from a registry, but may require
+registry access during build and can resolve a newer digest on a later run. A <code>path</code> base avoids
+that, but every
 image repeats the same <code>../../../artifacts/&lt;name&gt;.vhdx</code>, and the <code>../</code> count breaks when the layout
 moves.</p>
 <h2 id="change-detection">Change detection<a class="headerlink" href="#change-detection" title="Permanent link">&para;</a></h2>
 <p>For local file bases (<code>path</code> and catalogue <code>ref</code> slots), tailor computes an <strong>XXH3-128</strong> content
 hash plus the file size before planning. This hash is only for rebuild/change detection; it is not a
-security or provenance digest, and local files are not pinned in <code>tailor.lock</code>.</p>
+security or provenance digest. Supply identical bytes separately on each builder; a matching
+path alone is no provenance guarantee.</p>
 <p>Large bases are cached on the build path. After the first hash, <code>tailor build</code> stores a versioned
 entry under <code>&lt;output&gt;/.tailor/base-hashes/</code> keyed by the base path and guarded by the stored absolute
 path, size, and mtime. If the size and mtime still match, the cached XXH3-128 value is reused and
 the base file is not re-read (run with <code>-v</code> to see a <code>reusing cached hash, skipping read</code> line); if
 anything is missing, malformed, unwritable, or changed, tailor just hashes the file again.</p>
-<p><code>tailor build --force</code> deliberately ignores all incremental checks, so it re-hashes the base every
-time — omit <code>--force</code> for fast back-to-back iterations on an unchanged base.</p>
+<p><code>tailor build --force</code> rebuilds even when a stamp says the artifact is current; it does <strong>not</strong>
+disable the base hash cache. An unchanged base may still reuse its cached hash.</p>
 <h2 id="the-catalogue-model">The catalogue model<a class="headerlink" href="#the-catalogue-model" title="Permanent link">&para;</a></h2>
 <p>A <strong>base-image catalogue</strong> (<code>baseImages:</code> in <code>tailor.yaml</code>) resolves both problems. Each named <strong>slot</strong>
 is a local file path plus, optionally, the remote source it came from. The build only ever sees the

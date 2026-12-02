@@ -1775,10 +1775,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#supply-chain-pinning" class="md-nav__link">
+  <a href="#registry-input-identity" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Supply-chain pinning
+        Registry input identity
       
     </span>
   </a>
@@ -1889,10 +1889,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#supply-chain-pinning" class="md-nav__link">
+  <a href="#registry-input-identity" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Supply-chain pinning
+        Registry input identity
       
     </span>
   </a>
@@ -1990,14 +1990,11 @@ load-bearing — treat a regression in them as a serious bug:</p>
   image. Tailor does not check for live loop devices or mounts before removal;
   do not clean live build trees.</li>
 </ul>
-<h2 id="supply-chain-pinning">Supply-chain pinning<a class="headerlink" href="#supply-chain-pinning" title="Permanent link">&para;</a></h2>
-<p>Because a moving container tag is a reproducibility hazard (today's <code>:latest</code> is
-not tomorrow's), tailor resolves and pins the digests of the images it runs —
-the IC toolchain, tools-directory sources, base images, and the janitor image —
-into <code>tailor.lock</code>. Pinning by digest is a <strong>consistency and reproducibility</strong>
-measure under the trusted-host model, not a defense against a compromised
-registry account; run <code>tailor lock</code> to freeze digests and <code>tailor update</code> to
-refresh them deliberately.</p>
+<h2 id="registry-input-identity">Registry input identity<a class="headerlink" href="#registry-input-identity" title="Permanent link">&para;</a></h2>
+<p>Registry inputs resolve to digests for a build invocation, but a moving tag can
+select different bytes next time. Digest resolution is not a defense against a
+compromised registry account and does not make a build offline. Build only from
+trusted registries and images within the trusted-host boundary above.</p>
 <h2 id="reporting">Reporting<a class="headerlink" href="#reporting" title="Permanent link">&para;</a></h2>
 <p>If you find a way for tailor to damage the host <em>from within its intended
 trust boundary</em> — that is, an accident-class escape that a normal operator with

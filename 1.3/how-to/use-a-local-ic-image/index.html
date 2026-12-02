@@ -1002,10 +1002,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-how-the-image-is-identified-and-whether-it-locks" class="md-nav__link">
+  <a href="#2-how-the-image-is-identified" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. How the image is identified (and whether it locks)
+        2. How the image is identified
       
     </span>
   </a>
@@ -1024,10 +1024,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-make-a-reproducible-build" class="md-nav__link">
+  <a href="#4-use-the-image-on-another-machine" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Make a reproducible build
+        4. Use the image on another machine
       
     </span>
   </a>
@@ -1878,10 +1878,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-how-the-image-is-identified-and-whether-it-locks" class="md-nav__link">
+  <a href="#2-how-the-image-is-identified" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. How the image is identified (and whether it locks)
+        2. How the image is identified
       
     </span>
   </a>
@@ -1900,10 +1900,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-make-a-reproducible-build" class="md-nav__link">
+  <a href="#4-use-the-image-on-another-machine" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Make a reproducible build
+        4. Use the image on another machine
       
     </span>
   </a>
@@ -1933,7 +1933,7 @@
 <h1 id="use-a-locally-built-image-customizer-image">Use a locally-built Image Customizer image<a class="headerlink" href="#use-a-locally-built-image-customizer-image" title="Permanent link">&para;</a></h1>
 <p>Sometimes the toolchain (or a tools-dir source) is an image you build <strong>locally</strong> and never push to
 a registry — for example an Image Customizer image with extra host tools layered in, tagged
-<code>my-ic:local</code>. tailor runs such images directly: no registry, no <code>localhost:5000</code>
+<code>my-ic:local</code>. tailor runs such images directly: no registry, no local registry
 workaround.</p>
 <h2 id="1-reference-the-local-image">1. Reference the local image<a class="headerlink" href="#1-reference-the-local-image" title="Permanent link">&para;</a></h2>
 <p>Name the local image in <code>toolchains:</code> (or <code>toolsDirSources:</code>) exactly as it is tagged locally, and
@@ -1953,19 +1953,18 @@ leave <code>pull</code> at its default (<code>missing</code>) or set it to <code
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>tailor<span class="w"> </span>build
 </code></pre></div>
 <p>Under <code>pull: missing</code>, tailor inspects the local daemon, finds <code>my-ic:local</code>, and runs
-it <strong>without a registry pull</strong>. Under <code>pull: never</code>, tailor requires the image to be present locally
-(or a locked digest) and never contacts a registry — use it to guarantee an offline build.</p>
-<h2 id="2-how-the-image-is-identified-and-whether-it-locks">2. How the image is identified (and whether it locks)<a class="headerlink" href="#2-how-the-image-is-identified-and-whether-it-locks" title="Permanent link">&para;</a></h2>
-<p>tailor inspects the local image and picks the most reproducible identifier available:</p>
+it <strong>without a registry pull</strong> in the normal local-image flow. <code>pull: never</code> normally requires
+a local image instead of fetching the toolchain. Registry <strong>bases</strong> resolve independently, so
+this setting alone does not make the entire build offline.</p>
+<h2 id="2-how-the-image-is-identified">2. How the image is identified<a class="headerlink" href="#2-how-the-image-is-identified" title="Permanent link">&para;</a></h2>
+<p>tailor inspects the local image and chooses an identifier for this run:</p>
 <ul>
 <li>If the image carries a <strong><code>RepoDigest</code></strong> (it was pulled from, or pushed to, a registry at some
-  point), tailor runs it as <code>container@sha256:…</code> and that digest is <strong>recorded in <code>tailor.lock</code></strong>.</li>
+  point), tailor runs it as <code>container@sha256:…</code>.</li>
 <li>If the image is <strong>local-only</strong> (no <code>RepoDigest</code> — a fresh <code>docker build</code> that was never pushed),
-  tailor runs it by its image <strong><code>Id</code></strong>. An <code>Id</code> is not portable across machines, so it is
-  <strong>intentionally omitted from <code>tailor.lock</code></strong>: a locked build cannot pin something another machine
-  cannot fetch.</li>
+  tailor runs it by its image <strong><code>Id</code></strong>. That identifier is not portable across machines.</li>
 </ul>
-<p>This applies identically to <code>toolsDirSources</code> and to an image's inline <code>toolchain:</code> / <code>toolsDir.source</code>.</p>
+<p>This also applies to inline <code>toolchain:</code> and <code>toolsDir.source</code> images.</p>
 <h2 id="3-match-the-architecture">3. Match the architecture<a class="headerlink" href="#3-match-the-architecture" title="Permanent link">&para;</a></h2>
 <p>A local image is built for one architecture. tailor reads the local image's architecture during
 resolution and <strong>fails fast, before any container run,</strong> if it cannot provide a selected cell's arch:</p>
@@ -1974,10 +1973,10 @@ resolution and <strong>fails fast, before any container run,</strong> if it cann
 </code></pre></div>
 <p>Build cells whose arch the local image can serve (for example select the matching arch, see
 <a href="../cross-arch-building/">Cross-arch building</a>), or provide a local image for the other arch.</p>
-<h2 id="4-make-a-reproducible-build">4. Make a reproducible build<a class="headerlink" href="#4-make-a-reproducible-build" title="Permanent link">&para;</a></h2>
-<p>To pin a local image in the lockfile, give it a <code>RepoDigest</code> by pushing (or re-pulling) it through a
-registry your builders can reach, then <code>tailor lock</code>. A purely local <code>Id</code>-based image stays usable
-but is never locked — see <a href="../../reference/tailor-yaml/#pull-policy">Pull policy</a>.</p>
+<h2 id="4-use-the-image-on-another-machine">4. Use the image on another machine<a class="headerlink" href="#4-use-the-image-on-another-machine" title="Permanent link">&para;</a></h2>
+<p>Build or distribute the same toolchain image on each builder, or push it to a registry they can
+access. A shared tag alone does not guarantee identical bytes across machines. See
+<a href="../../reference/tailor-yaml/#pull-policy">Pull policy</a>.</p>
 
 
 

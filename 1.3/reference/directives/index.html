@@ -1450,6 +1450,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#field-specific-merging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Field-specific merging
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#directives" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1922,6 +1933,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#field-specific-merging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Field-specific merging
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#directives" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2044,6 +2066,53 @@
 </tbody>
 </table>
 <p>A later <code>$set</code> wins over an earlier <code>$set</code>. A plain reassignment after a <code>$set</code> still conflicts.</p>
+<h2 id="field-specific-merging">Field-specific merging<a class="headerlink" href="#field-specific-merging" title="Permanent link">&para;</a></h2>
+<p>Only <code>base</code>, <code>outputs</code>, <code>params</code>, <code>rpmSources</code>, <code>extraParams</code>, <code>skip</code>, <code>config</code>, and the
+predicate-only <code>match</code> are read from <code>by-*/*.yaml</code> fragments. <code>name</code>, <code>toolchain</code>, <code>toolsDir</code>,
+<code>matrix</code>, <code>selectors</code>, <code>features</code>, <code>operation</code>, <code>outputArtifacts</code>, <code>signing</code>,
+<code>extraDependencies</code>, <code>dependsOn</code>, and <code>inputs</code> belong in <code>image.yaml</code>; putting them in a
+fragment does <strong>not</strong> change the cell.</p>
+<table>
+<thead>
+<tr>
+<th>Fragment field</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>config</code></td>
+<td>Deep-merge IC mappings; lists append; differing plain scalars conflict. Directives below apply, including <code>$include</code> in the <code>config:</code> tree.</td>
+</tr>
+<tr>
+<td><code>base</code></td>
+<td>Merge mappings with the same rules. Exactly one source kind must remain; use <code>$set</code> on the whole <code>base</code> to switch kinds.</td>
+</tr>
+<tr>
+<td><code>outputs</code></td>
+<td>Append output specs by default; use <code>$replace</code> (or <code>$set</code>) on the whole list to replace it.</td>
+</tr>
+<tr>
+<td><code>params</code></td>
+<td>Repeat the same scalar value freely; different values for one name error. Values are compared as strings, not overridden with <code>$set</code>.</td>
+</tr>
+<tr>
+<td><code>rpmSources</code>, <code>extraParams</code></td>
+<td>Concatenate base and matched fragment lists in merge order; no list directives.</td>
+</tr>
+<tr>
+<td><code>skip</code></td>
+<td>Last specified boolean wins (<code>skip: false</code> can undo an earlier <code>true</code>).</td>
+</tr>
+<tr>
+<td><code>match</code></td>
+<td>Filters this fragment together with its path predicate; never merged into the config.</td>
+</tr>
+</tbody>
+</table>
+<p><code>$include</code> resolves <strong>only inside <code>config:</code></strong>, relative to the image directory. It does not
+include a <code>base</code>, <code>outputs</code>, or another top-level tailor field. See
+<a href="../image-yaml/#fragments">Fragments and inline match</a>.</p>
 <h2 id="directives">Directives<a class="headerlink" href="#directives" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2093,7 +2162,7 @@
 </tr>
 <tr>
 <td><code>$include</code></td>
-<td>Mapping value or list item</td>
+<td>Mapping value or list item <strong>inside <code>config:</code></strong></td>
 <td>path string</td>
 <td>Splice a shared YAML file at that position.</td>
 </tr>
@@ -2102,6 +2171,12 @@
 <td>—</td>
 <td>—</td>
 <td><strong>Reserved, not implemented</strong> — use <a href="../image-yaml/#fragments"><code>by-&lt;axis&gt;/&lt;value&gt;.yaml</code> fragments</a> instead.</td>
+</tr>
+<tr>
+<td><code>$rename</code></td>
+<td>—</td>
+<td>—</td>
+<td><strong>Unsupported</strong>; rejected by the merger.</td>
 </tr>
 </tbody>
 </table>
@@ -2156,8 +2231,9 @@ too: it drops matching inherited items before the ends are added.</p>
 </code></pre></div>
 <p>Remove several keys by annotating each; remove a whole subtree by unsetting it at its own level
 (<code>scripts: $unset</code>). <code>$unset</code> is resolved at merge time before interpolation, so a field can never hold the
-literal string <code>$unset</code> (as with YAML's reserved <code>null</code>/<code>~</code>). A later fragment may set a removed key again.
-The mapping synonym <code>key: { $unset: true }</code> is tolerated; <code>{ $unset: false }</code> is an error.</p>
+literal string <code>$unset</code>. A later fragment may set a removed key again.
+The mapping synonym <code>key: { $unset: true }</code> is tolerated; <code>{ $unset: false }</code> is an error.
+Unlike <code>$unset</code>, YAML <code>null</code>/<code>~</code> is an ordinary scalar for merge purposes, not a removal directive.</p>
 <h2 id="include"><code>$include</code><a class="headerlink" href="#include" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nt">config</span><span class="p">:</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">storage</span><span class="p">:</span>

@@ -1498,28 +1498,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tailor-lock-preview" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        tailor lock (preview)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#tailor-update-preview" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        tailor update (preview)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#tailor-resolve-images" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2230,28 +2208,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tailor-lock-preview" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        tailor lock (preview)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#tailor-update-preview" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        tailor update (preview)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#tailor-resolve-images" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2382,7 +2338,7 @@
 <tbody>
 <tr>
 <td><code>--manifest &lt;PATH&gt;</code></td>
-<td>Path to <code>tailor.yaml</code>, or a directory to search from. Default: walk up from the current directory.</td>
+<td>Path to <code>tailor.yaml</code> (uses its parent as the search start), or a directory to search upward from. Default: current directory.</td>
 </tr>
 <tr>
 <td><code>--engine &lt;docker\|podman\|auto&gt;</code></td>
@@ -2398,11 +2354,11 @@
 </tr>
 <tr>
 <td><code>--ic-log-level &lt;panic\|fatal\|error\|warn\|info\|debug\|trace&gt;</code></td>
-<td>Set IC's own log level, independent of <code>-v</code>/<code>-q</code>.</td>
+<td>Set IC's own log level, independent of <code>-v</code>/<code>-q</code> (default: <code>debug</code>; overrides <code>runtime.logLevel</code>).</td>
 </tr>
 <tr>
 <td><code>--strict</code></td>
-<td>Promote authority/confinement warnings to errors.</td>
+<td>Accepted, but currently unused; does <strong>not</strong> promote warnings to errors.</td>
 </tr>
 <tr>
 <td><code>-v</code>, <code>--verbose</code></td>
@@ -2422,6 +2378,10 @@
 </tr>
 </tbody>
 </table>
+<p>These options are global. <code>--engine</code>/<code>--host</code> take precedence over manifest and environment
+engine settings; <code>--log-dir</code> takes precedence over <code>TAILOR_LOG_DIR</code>, then <code>runtime.logDir</code>.
+Without a manifest, a standalone <code>image.yaml</code> in the search directory is used. Run
+<code>tailor &lt;command&gt; --help</code> for the installed binary's command-specific flags.</p>
 <h2 id="tailor-init-name-basesimpleadvanced"><code>tailor init &lt;name&gt; [base|simple|advanced]</code><a class="headerlink" href="#tailor-init-name-basesimpleadvanced" title="Permanent link">&para;</a></h2>
 <p>Scaffold a project. Omitted template is <code>base</code>.</p>
 <table>
@@ -2473,10 +2433,6 @@ name the image and pass <code>--cell</code> — <code>tailor build &lt;slug&gt;<
 <td>Select exact cells by slug. Repeatable.</td>
 </tr>
 <tr>
-<td><code>--locked</code></td>
-<td><em>(preview, <code>lock-preview</code> feature)</em> Require a complete <code>tailor.lock</code>; fail on missing entries or registry drift. Absent from default builds — see <a href="#tailor-lock-preview"><code>tailor lock</code></a>.</td>
-</tr>
-<tr>
 <td><code>--force</code></td>
 <td>Ignore incremental up-to-date checks.</td>
 </tr>
@@ -2490,7 +2446,7 @@ name the image and pass <code>--cell</code> — <code>tailor build &lt;slug&gt;<
 </tr>
 <tr>
 <td><code>--build-dir-base PATH</code></td>
-<td>Override <code>runtime.buildDirBase</code>: place each cell's build scratch under this directory (which must not be <code>/</code>, a system directory, or <code>$HOME</code>). Lets CI point scratch at a specific filesystem without editing the committed <code>tailor.yaml</code>.</td>
+<td>Override <code>runtime.buildDirBase</code>: per-cell scratch under this directory; rejects <code>/</code>, protected system dirs, <code>$HOME</code>, and ancestors of the current directory. A separate filesystem is not required.</td>
 </tr>
 <tr>
 <td><code>--dry-run</code></td>
@@ -2502,6 +2458,8 @@ name the image and pass <code>--cell</code> — <code>tailor build &lt;slug&gt;<
 </tr>
 </tbody>
 </table>
+<p>Builds run sequentially. A hidden <code>--jobs</code> argument is accepted but has no scheduling effect; do
+not use it to request parallel builds.</p>
 <h2 id="tailor-convert-input-to-format"><code>tailor convert &lt;input&gt; --to &lt;format&gt;</code><a class="headerlink" href="#tailor-convert-input-to-format" title="Permanent link">&para;</a></h2>
 <p>Convert a single image file to another format via Image Customizer (<code>convert</code>) — no workspace or
 config required. Writes the output beside the input by default (or to <code>-o</code>), owned by your user.</p>
@@ -2531,7 +2489,7 @@ config required. Writes the output beside the input by default (or to <code>-o</
 </tr>
 <tr>
 <td><code>--build-dir-base PATH</code></td>
-<td>Host base for IC scratch. Default: a unique dir under the system temp dir. Must not be <code>/</code>.</td>
+<td>Explicit host base for IC scratch; without it, IC uses container-internal <code>/tmp</code>. Host paths must pass the same safety guard as build scratch.</td>
 </tr>
 <tr>
 <td><code>--dry-run</code></td>
@@ -2575,9 +2533,10 @@ config required. Writes the output beside the input by default (or to <code>-o</
 <h2 id="tailor-slugs-images"><code>tailor slugs [images...]</code><a class="headerlink" href="#tailor-slugs-images" title="Permanent link">&para;</a></h2>
 <p>Print one selected cell slug per line. Equivalent to <code>tailor matrix --format slugs</code>.</p>
 <h2 id="tailor-explain-imageslug"><code>tailor explain &lt;image|slug&gt;</code><a class="headerlink" href="#tailor-explain-imageslug" title="Permanent link">&para;</a></h2>
-<p>Print the <strong>merge order</strong> for each selected cell: the ordered list of fragment files that merge into it
-(base first, later files win), each annotated with why it applies and any <code>$include</code>d libraries. This makes
-the fragment precedence model legible. Add <code>--with-config</code> to also print the merged Image Customizer
+<p>Print the <strong>merge order</strong> for each selected cell: the ordered list of applicable fragment files
+(base first), each annotated with its <em>path</em> predicate and any <code>$include</code>d libraries. An inline
+<code>match:</code> filters applicability but does not appear in the reason label or change precedence. Add
+<code>--with-config</code> to also print the merged Image Customizer
 config. Pass an image name to explain its selected cells, or a cell slug to explain that cell
 directly. Accepts <code>-s/--select</code> and <code>--cell</code>; read-only and offline.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>$ tailor explain gizmo --cell gizmo_pro_arm64_stable_cosi
@@ -2595,7 +2554,8 @@ directly. Accepts <code>-s/--select</code> and <code>--cell</code>; read-only an
 <h2 id="tailor-list"><code>tailor list</code><a class="headerlink" href="#tailor-list" title="Permanent link">&para;</a></h2>
 <p>List images and toolchains.</p>
 <h2 id="tailor-render-images"><code>tailor render [images...]</code><a class="headerlink" href="#tailor-render-images" title="Permanent link">&para;</a></h2>
-<p>Write golden snapshots for selected cells. Accepts <code>-s/--select</code> and <code>--cell</code>.</p>
+<p>Write merged IC config snapshots to <code>&lt;image-dir&gt;/.rendered/&lt;slug&gt;.yaml</code> for selected cells.
+Offline; does not run IC. Accepts <code>-s/--select</code> and <code>--cell</code>.</p>
 <h2 id="tailor-export-images"><code>tailor export [images...]</code><a class="headerlink" href="#tailor-export-images" title="Permanent link">&para;</a></h2>
 <p>Render each selected cell's merged Image Customizer config to a committed directory (one
 <code>&lt;slug&gt;.yaml</code> per cell), so a pipeline can build the images <strong>without tailor</strong>. Offline and pure —
@@ -2634,27 +2594,22 @@ gate):</p>
 </tbody>
 </table>
 <p><code>tailor export</code> writes each <code>&lt;slug&gt;.yaml</code> and prunes any stale <code>*.yaml</code> in the output directory that no
-selected cell produces. Only static cells are exportable — the config YAML itself carries no
-tools-dir, base, rpm-source, or signing details (those are Image Customizer invocation arguments the
-consuming pipeline supplies).</p>
-<h2 id="tailor-lock-preview"><code>tailor lock</code> <em>(preview)</em><a class="headerlink" href="#tailor-lock-preview" title="Permanent link">&para;</a></h2>
-<blockquote>
-<p><strong>Preview feature.</strong> <code>lock</code>, <code>update</code>, and <code>build --locked</code> are gated behind the <code>lock-preview</code>
-Cargo feature and are <strong>absent from default builds</strong> (lockfile <em>enforcement</em> is not yet
-implemented). Build with <code>cargo install --features lock-preview</code> (or <code>cargo build --features
-lock-preview</code>) to enable them.</p>
-</blockquote>
-<p>Resolve registry inputs and write <code>tailor.lock</code> without building. Inputs already pinned in the
-current lock <strong>keep their digests</strong> — only new or unpinned inputs are resolved, so re-running <code>lock</code>
-is idempotent and never silently moves an existing pin. Use it to freeze a reproducible set.</p>
-<h2 id="tailor-update-preview"><code>tailor update</code> <em>(preview)</em><a class="headerlink" href="#tailor-update-preview" title="Permanent link">&para;</a></h2>
-<p>Re-resolve <strong>every</strong> input to its latest digest and rewrite <code>tailor.lock</code>, ignoring the existing
-pins. Use it to deliberately refresh to newer base images / toolchains. Preview feature — see
-<a href="#tailor-lock-preview"><code>tailor lock</code></a>.</p>
+selected cell produces. The config YAML carries no tools-dir, base, rpm-source, or signing arguments
+(the pipeline must supply those). <code>${inputs.&lt;name&gt;}</code> producer paths are <strong>not</strong> resolved by export;
+avoid exporting those configs unchanged to a pipeline without substituting concrete paths.</p>
 <h2 id="tailor-resolve-images"><code>tailor resolve [images...]</code><a class="headerlink" href="#tailor-resolve-images" title="Permanent link">&para;</a></h2>
-<p>Resolve digests/hashes and print the lockfile content without writing it.</p>
+<p>Inspect the selected images' inputs and print a YAML summary of resolved toolchain, named
+tools-dir, and registry-base digests (plus an explicitly configured janitor image). Requires a
+reachable container engine and may contact registries. Prints to stdout without building or
+writing a file; local-only images without registry digests are omitted from the summary.</p>
 <h2 id="tailor-clean-images"><code>tailor clean [images...]</code><a class="headerlink" href="#tailor-clean-images" title="Permanent link">&para;</a></h2>
-<p>Remove generated artifacts and build stamps for selected cells. Accepts <code>-s/--select</code> and <code>--cell</code>.</p>
+<p>Use the container janitor to remove selected cells' default, <strong>uncompressed</strong> artifacts from
+<code>&lt;workspace&gt;/artifacts</code> (and the default <code>&lt;slug&gt;.ca_cert.pem</code> path for signed cells).
+An explicit signing profile <code>publishCaCert</code> path is <strong>not</strong> removed. Accepts <code>-s/--select</code> and
+<code>--cell</code>.
+Requires a reachable engine. It does <strong>not</strong> remove build stamps, clones, compressed <code>.zst</code> outputs,
+managed <code>.artifacts</code> directories, or outputs from <code>build --output-dir</code>; delete those separately.
+To regenerate after cleaning, use <code>build --force</code> if the stamp still marks a cell up to date.</p>
 <h2 id="tailor-bases-list"><code>tailor bases list</code><a class="headerlink" href="#tailor-bases-list" title="Permanent link">&para;</a></h2>
 <p>List every base-image catalogue slot with its arch, <code>source</code> (if any), on-disk presence, and path.
 Read-only; requires a <code>baseImages:</code> catalogue in <code>tailor.yaml</code>.</p>

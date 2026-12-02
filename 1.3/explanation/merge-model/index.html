@@ -1979,10 +1979,12 @@
 </code></pre></div>
 <p>Here <code>by-edition/...</code> applies before <code>by-channel/...</code>. This is intentional: adding a directory or changing alphabetical order cannot silently change precedence. Authors control precedence where they declare the axes.</p>
 <p>A fragment can target a <strong>combination</strong> of axes (<code>by-edition+arch/pro+arm64.yaml</code>, a conjunction) or
-<strong>several values of one axis</strong> (<code>by-channel/stable+edge.yaml</code>, a disjunction). Such fragments sort after the
-single-axis ones they refine (more axes = more specific = later), and a narrower single-value fragment wins
-over a broader disjunction on the same axis. <code>tailor explain &lt;image&gt; --cell &lt;slug&gt;</code> prints the exact order;
-see <a href="../../reference/image-yaml/">image.yaml</a> and <a href="../../reference/directives/">Merge directives</a>.</p>
+<strong>several values of one axis</strong> (<code>by-channel/stable+edge.yaml</code>, a disjunction). Its optional inline
+<code>match:</code> further restricts the path match with nested <code>all</code>/<code>any</code>/<code>not</code> predicates; it does not
+alter precedence. Composite fragments sort after single-axis ones, while a narrower single-value
+fragment wins over a broader disjunction on the same axis. <code>tailor explain &lt;image&gt; --cell &lt;slug&gt;</code>
+prints the applicable order; see <a href="../../reference/image-yaml/#fragments">Fragments</a> and
+<a href="../../reference/directives/#field-specific-merging">Field-specific merging</a>.</p>
 <h2 id="fragment-sort-order">Fragment sort order<a class="headerlink" href="#fragment-sort-order" title="Permanent link">&para;</a></h2>
 <p>For a given cell, the fragments that apply are sorted by these keys, in order, and merged base → last:</p>
 <ol>
@@ -1990,7 +1992,7 @@ see <a href="../../reference/image-yaml/">image.yaml</a> and <a href="../../refe
    (<code>by-edition/pro.yaml</code>) applies before a multi-axis one (<code>by-edition+arch/pro+arm64.yaml</code>), so the
    more specific composite wins.</li>
 <li><strong>Axis declaration order</strong> — among fragments of equal arity, the axis declared earlier in <code>matrix:</code>
-   applies first (later-declared axes win later conflicts).</li>
+   applies first. Feature fragments follow matrix-axis fragments of equal arity.</li>
 <li><strong>Breadth</strong> — a broader disjunction (<code>by-channel/stable+edge.yaml</code>) applies before a narrower
    single value (<code>by-channel/edge.yaml</code>) on the same axis, so the single value wins.</li>
 </ol>
@@ -2015,8 +2017,9 @@ previous):</p>
 <li>Differing scalar assignments conflict unless the later assignment uses <code>$set</code>.</li>
 <li>Set a key's value to the bare token <code>$unset</code> to remove the inherited key entirely.</li>
 </ul>
-<p>This makes accidental double ownership loud while keeping additive IC lists easy. See
-<code>docs/reference/directives.md</code> for every directive.</p>
+<p>These rules apply to merged <code>config</code>, <code>base</code>, and <code>outputs</code>; <code>params</code> conflict on different
+values, <code>rpmSources</code>/<code>extraParams</code> concatenate, and <code>skip</code> is last-wins. See
+<a href="../../reference/directives/#field-specific-merging">Field-specific merging</a> for the exact surface.</p>
 <h2 id="why-no-ic-aware-merge">Why no IC-aware merge?<a class="headerlink" href="#why-no-ic-aware-merge" title="Permanent link">&para;</a></h2>
 <p>tailor does not know that an IC list contains packages, partitions, filesystems, or services. It does not merge list items by <code>id</code> or deduplicate packages. If a structured list must change, own the whole list in the fragment or use <code>$replace</code>.</p>
 <p>That keeps tailor a thin wrapper over Image Customizer rather than a second IC schema implementation.</p>

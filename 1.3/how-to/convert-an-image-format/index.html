@@ -1973,7 +1973,7 @@ OS-build-only formats <code>iso</code>/<code>pxe-*</code> are not available):</p
 </tr>
 <tr>
 <td><code>--build-dir-base &lt;PATH&gt;</code></td>
-<td>Host base for IC's scratch (default: a unique dir under the system temp dir). Must not be <code>/</code>.</td>
+<td>Explicit host base for IC scratch. Tailor defaults IC's <code>--build-dir</code> to container-internal <code>/tmp</code>. The host path must pass the build-directory safety guard.</td>
 </tr>
 <tr>
 <td><code>--dry-run</code></td>
@@ -1989,12 +1989,10 @@ OS-build-only formats <code>iso</code>/<code>pxe-*</code> are not available):</p
 <h2 id="notes">Notes<a class="headerlink" href="#notes" title="Permanent link">&para;</a></h2>
 <ul>
 <li>The input must be a <strong>local file</strong> — IC <code>convert</code> takes an <code>--image-file</code>, not a registry
-  download.</li>
+  download. It must exist even for <code>--dry-run</code>.</li>
 <li><code>convert</code> only reformats the disk container; it does not customize the OS. To change the image's
   contents, use <code>tailor build</code> (or <code>imagecustomizer customize</code>).</li>
-<li>The output directory cannot be the exact directory you're running from <em>when you point <code>-o</code> at it</em>
-  — a subdirectory (the default "beside the input" when the input is in a subdirectory, or any
-  <code>-o subdir/…</code>) is always fine.</li>
+<li>Tailor stages conversion in a child of the output directory, then publishes the result there.</li>
 </ul>
 
 

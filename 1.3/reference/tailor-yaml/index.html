@@ -2019,7 +2019,7 @@
 <td><code>runtime.host</code></td>
 <td>string</td>
 <td>no</td>
-<td>Explicit engine endpoint (<code>unix://…</code>, a bare socket path, or <code>tcp://…</code>), overriding the engine default and <code>DOCKER_HOST</code> / <code>CONTAINER_HOST</code>.</td>
+<td>Engine endpoint (<code>unix://…</code>, a bare socket path, or <code>tcp://…</code>); used after <code>--host</code> and the selected engine's <code>DOCKER_HOST</code> / <code>CONTAINER_HOST</code>, before the engine default.</td>
 </tr>
 <tr>
 <td><code>runtime.privileged</code></td>
@@ -2049,7 +2049,7 @@
 <td><code>runtime.buildDirBase</code></td>
 <td>path</td>
 <td>no</td>
-<td>Host filesystem base for per-cell IC build dirs (<code>&lt;buildDirBase&gt;/&lt;slug&gt;</code>). Omit to use the default under the output dir (<code>&lt;output&gt;/.tailor/build</code>). Must not be <code>/</code>, a system directory, or <code>$HOME</code>.</td>
+<td>Host filesystem base for per-cell IC build dirs (<code>&lt;buildDirBase&gt;/&lt;slug&gt;</code>). Omit to use <code>&lt;output&gt;/.tailor/build</code>. Must not be <code>/</code>, a system directory, <code>$HOME</code>, or an ancestor of the current directory.</td>
 </tr>
 <tr>
 <td><code>runtime.logLevel</code></td>
@@ -2097,7 +2097,7 @@
 <td><code>defaults.outputArtifacts</code></td>
 <td>enum</td>
 <td>no</td>
-<td>Default <code>output.artifacts</code> staging policy for images that don't set their own: <code>managed</code> (default — relocate the extracted artifacts to the output dir and keep them), <code>scratch</code> (treat as signing scratch: extract, then reclaim), or <code>strip</code> (drop the <code>output.artifacts</code> block so IC never extracts). A per-image <code>outputArtifacts</code> overrides this.</td>
+<td>Default <code>output.artifacts</code> policy for unsigned images: <code>managed</code> (default; keep extracted files), <code>scratch</code> (reclaim), or <code>strip</code> (disable extraction). Per-image <code>outputArtifacts</code> overrides it; only applies when IC <code>config.previewFeatures</code> includes <code>output-artifacts</code>. See <a href="../image-yaml/#staging-extracted-artifacts">Staging extracted artifacts</a>.</td>
 </tr>
 <tr>
 <td><code>export.outputDir</code></td>
@@ -2136,22 +2136,23 @@ out-of-workspace inputs. The old whole-host <code>-v /:/host</code> bind is neve
 <h2 id="pull-policy">Pull policy<a class="headerlink" href="#pull-policy" title="Permanent link">&para;</a></h2>
 <p>Toolchains and tools-dir sources support <code>pull: always | missing | never</code>:</p>
 <ul>
-<li><code>always</code> resolves the image from its registry and pulls before use.</li>
-<li><code>missing</code> (default) uses a local image when present, otherwise resolves and pulls from the registry.
-  If <code>tailor.lock</code> already pins a digest for the named source, the locked digest wins.</li>
-<li><code>never</code> requires a locked digest or a local image and never contacts the registry.</li>
+<li><code>always</code> requests a pull before use.</li>
+<li><code>missing</code> (default) normally uses an available local image; otherwise it resolves and pulls
+  from the registry.</li>
+<li><code>never</code> requires an available local image in ordinary use; do not treat it as a whole-build
+  offline guarantee. Registry bases are resolved separately from the toolchain pull policy.</li>
 </ul>
-<p>Local images that expose a <code>RepoDigest</code> are lockable and run as <code>container@sha256:…</code>. Local-only
-images without a <code>RepoDigest</code> run by their image <code>Id</code> and are intentionally omitted from
-<code>tailor.lock</code>.</p>
+<p>Local images with a <code>RepoDigest</code> run as <code>container@sha256:…</code>; images without one run by local
+image <code>Id</code>, which is not portable across machines. Tags, including version-like tags, may move
+between runs. See <a href="../../how-to/pin-the-ic-version/">Select an Image Customizer tag</a>.</p>
 <p>A local toolchain image serves the architecture it was built for. tailor reads that architecture
 during resolution and <strong>fails fast, before any container run,</strong> when it cannot provide a selected
 cell's arch (rather than letting Docker attempt a slow, doomed cross-arch pull):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>error: toolchain `local-ic` local image is `amd64` but cell `gizmo_arm64_cosi` targets `arm64`;
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>       no local image for that arch and pull policy won't fetch it
 </code></pre></div>
-<p><code>pull: never</code> with no local image and no locked digest fails the same way — never silently reaching a
-registry. See <a href="../../how-to/use-a-local-ic-image/">Use a locally-built Image Customizer image</a>.</p>
+<p>See <a href="../../how-to/use-a-local-ic-image/">Use a locally-built Image Customizer image</a> for a
+local-only workflow.</p>
 <p>A toolchain entry with every optional key set:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">toolchains</span><span class="p">:</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">default</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ic</span>
@@ -2176,7 +2177,8 @@ registry. See <a href="../../how-to/use-a-local-ic-image/">Use a locally-built I
 <p><code>toolsDirSources:</code> is a list of named container root filesystems that tailor can export, cache, bind,
 and pass to IC as <code>--tools-dir</code>. This is useful for sealed/minimal images whose target root does not
 contain a package manager. The cache is tailor-owned under <code>runtime.imageCacheDir/tools-dirs/&lt;digest&gt;</code>
-and is bound read-only by default. tailor never passes <code>--tools-dir /</code>.</p>
+and stays as a shared cache; tailor copies it into per-cell disposable scratch under
+<code>runtime.buildDirBase</code> and binds <strong>that copy writable</strong> for IC. tailor never passes <code>--tools-dir /</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nt">toolsDirSources</span><span class="p">:</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">base</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="nt">container</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mcr.microsoft.com/azurelinux/base/core</span>
@@ -2222,8 +2224,7 @@ and is bound read-only by default. tailor never passes <code>--tools-dir /</code
 </tr>
 </tbody>
 </table>
-<p>Run <code>tailor lock</code> to pin named tools-dir source digests in <code>tailor.lock</code>. Local-only tools-dir
-images without a registry digest are usable by local image <code>Id</code>, but are not lockable.</p>
+<p>Local-only tools-dir images without a registry digest are usable by their local image <code>Id</code>.</p>
 <h2 id="base-image-catalogue">Base-image catalogue<a class="headerlink" href="#base-image-catalogue" title="Permanent link">&para;</a></h2>
 <p><code>baseImages:</code> is a list of named <strong>slots</strong>, each a local base-image file plus an optional remote source
 <code>tailor bases download</code> pulls it from. An image references a slot by name with <code>base: { ref: &lt;name&gt; }</code>,

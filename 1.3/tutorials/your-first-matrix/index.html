@@ -2080,20 +2080,23 @@ comma-separate:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>tailor<span class="w"> </span>explain<span class="w"> </span>gizmo<span class="w"> </span>-s<span class="w"> </span><span class="nv">variant</span><span class="o">=</span>full,arch<span class="o">=</span>amd64,channel<span class="o">=</span>edge<span class="w"> </span>--with-config
 </code></pre></div>
 <p>Expected shape:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>gizmo: 1 cell(s)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>cell  gizmo_full_amd64_edge_cosi   (arch=amd64, channel=edge, variant=full)
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>── gizmo_full_amd64_edge_cosi ──
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>os:
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>  hostname: gizmo
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>  packages:
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>    install:
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>      - openssh-server
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>      - grub2-efi-x64
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>      - vim
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>      - git
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>      - gizmo-edge
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>merge order (top = base, bottom wins):
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>   1  image.yaml             base
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>   2  by-variant/full.yaml   variant=full
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>   3  by-arch/amd64.yaml     arch=amd64
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>   4  by-channel/edge.yaml  channel=edge
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>merged config:
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>previewFeatures:
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>- input-image-oci
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>os:
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>  hostname: gizmo
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>  ...
 </code></pre></div>
-<p>The exact config depends on your edits. The important point: <code>explain --with-config</code> shows the fully merged IC config for selected cells (plain <code>explain</code> shows only the ordered list of fragment files that merge into each cell).</p>
+<p>The full config also includes the merged package list and storage layout. <code>explain --with-config</code>
+prints it after the fragment order; plain <code>explain</code> omits that last section.</p>
 <h2 id="6-dry-run-one-selected-cell">6. Dry-run one selected cell<a class="headerlink" href="#6-dry-run-one-selected-cell" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>tailor<span class="w"> </span>build<span class="w"> </span>gizmo<span class="w"> </span>-s<span class="w"> </span><span class="nv">variant</span><span class="o">=</span>full,arch<span class="o">=</span>amd64,channel<span class="o">=</span>edge<span class="w"> </span>--dry-run
 </code></pre></div>

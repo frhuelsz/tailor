@@ -2023,13 +2023,13 @@ preflight reports it as unavailable.</p>
 <tbody>
 <tr>
 <td><code>local-test-ca</code></td>
-<td>none</td>
+<td><code>openssl</code> and <code>sbsign</code> on the host</td>
 <td>MVP / CI. A self-signed CA + leaf minted per build. Not a production trust root.</td>
 </tr>
 <tr>
 <td><code>keypair</code></td>
-<td><code>key</code>, <code>cert</code></td>
-<td>Bring your own Secure Boot key + certificate (PEM).</td>
+<td><code>key</code>, <code>cert</code> (PEM); <code>openssl</code> and <code>sbsign</code> on the host</td>
+<td>Bring your own Secure Boot key + certificate.</td>
 </tr>
 <tr>
 <td><code>azure-key-vault</code></td>
@@ -2039,16 +2039,19 @@ preflight reports it as unavailable.</p>
 </tbody>
 </table>
 <h2 id="3-opt-an-image-in">3. Opt an image in<a class="headerlink" href="#3-opt-an-image-in" title="Permanent link">&para;</a></h2>
-<p>Set <code>signing:</code> on the image — <code>true</code> for the workspace default profile, or a profile id. The image
-still authors its own <code>output.artifacts</code> (that is what tells IC which boot artifacts to extract):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># image.yaml</span>
+<p>Add <code>signing:</code> to a buildable image — <code>true</code> for the workspace default profile, or a profile id.
+Keep its <code>base</code>, output, and other IC config fields; the excerpt below also adds
+<code>output.artifacts</code> <strong>and IC's <code>output-artifacts</code> preview flag</strong> (distinct from tailor's
+workspace <code>signing</code> opt-in):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># appliance/image.yaml (relevant fields)</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">appliance</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nt">signing</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">            </span><span class="c1"># or `signing: byo`</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nt">config</span><span class="p">:</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="nt">output</span><span class="p">:</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="nt">artifacts</span><span class="p">:</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">      </span><span class="nt">items</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">ukis</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">shim</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">systemd-boot</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">verity-hash</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">      </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./output-artifacts</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="nt">previewFeatures</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">output-artifacts</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="nt">output</span><span class="p">:</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="nt">artifacts</span><span class="p">:</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">      </span><span class="nt">items</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">ukis</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">shim</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">systemd-boot</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">verity-hash</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">      </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./output-artifacts</span>
 </code></pre></div>
 <p>Omit <code>signing:</code> (or set <code>signing: false</code>) for an unsigned image — unlike <code>toolchain:</code>, the workspace
 default is <strong>not</strong> auto-applied, so signing is always an explicit choice.</p>
@@ -2067,7 +2070,9 @@ every unmet prerequisite and the images that need it:</p>
 </code></pre></div>
 <p>What the preflight checks per backend:</p>
 <ul>
-<li><strong><code>local-test-ca</code></strong> — always ready (the CA + leaf are minted at sign time).</li>
+<li><strong>Both implemented backends</strong> — <code>openssl</code> and <code>sbsign</code> are on the host <code>PATH</code>, even if the
+  extracted image contains only one artifact type.</li>
+<li><strong><code>local-test-ca</code></strong> — no key files required; the CA + leaf are minted at sign time.</li>
 <li><strong><code>keypair</code></strong> — the <code>key</code> and <code>cert</code> files exist, are readable, and are PEM.</li>
 <li><strong><code>azure-key-vault</code></strong> — configuration completeness; preflight also reports that execution is not yet
   available for this backend.</li>
@@ -2087,6 +2092,8 @@ declared <code>output.artifacts</code>, sign them on the host, and re-inject the
   into an image.</li>
 <li><code>local-test-ca</code> mints fresh keys each build, so its signed outputs are intentionally not
   reproducible; use <code>keypair</code> (a fixed cert identity) for reproducible production builds.</li>
+<li><code>tailor clean</code> only removes the default <code>&lt;slug&gt;.ca_cert.pem</code>; a <code>publishCaCert</code> override must be
+  cleaned up separately.</li>
 </ul>
 
 

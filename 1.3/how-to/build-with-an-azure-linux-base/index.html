@@ -1988,15 +1988,15 @@ Image Customizer fails with <code>preview feature 'input-image-oci' required to 
 <p>Pass <code>-vv</code> to also stream the Image Customizer logs.</p>
 <h2 id="what-tailor-handles-for-you">What tailor handles for you<a class="headerlink" href="#what-tailor-handles-for-you" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Digest pinning.</strong> tailor resolves the base to a digest and passes IC a reproducible
-  <code>--image oci:&lt;repo&gt;@sha256:…</code>. Run <code>tailor lock</code> to record it in <code>tailor.lock</code>.</li>
+<li><strong>Digest resolution.</strong> tailor resolves the base to a digest and passes IC
+  <code>--image oci:&lt;repo&gt;@sha256:…</code> for that run. A tag may resolve to a different digest later.</li>
 <li><strong>Image cache.</strong> <code>oci</code>/<code>azureLinux</code> bases need a cache directory; tailor defaults
   <code>runtime.imageCacheDir</code> to <code>&lt;workspace&gt;/.tailor/cache</code>.</li>
 <li><strong>Ownership.</strong> IC writes outputs as root; the sudo-free janitor normalizes them (and the cache) back
   to you, so artifacts are yours to read and delete. tailor defaults <code>runtime.janitorImage</code> to
   <code>mcr.microsoft.com/azurelinux/base/core:3.0</code>.</li>
 </ul>
-<p>Set any of these explicitly under <code>runtime:</code> in <code>tailor.yaml</code> to override the defaults.</p>
+<p>Set <code>imageCacheDir</code> or <code>janitorImage</code> under <code>runtime:</code> in <code>tailor.yaml</code> to override those defaults.</p>
 
 
 

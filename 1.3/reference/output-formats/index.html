@@ -1939,6 +1939,8 @@ spec's <code>format</code> is <strong>required</strong>, and an unknown format i
 </tr>
 </tbody>
 </table>
+<p>There is no <code>name</code> output field: filenames come from the cell slug. Both <code>vhd</code> and <code>vhd-fixed</code>
+use <code>.vhd</code>; select a producer output by <strong>format</strong>, not extension.</p>
 <h3 id="compression">Compression<a class="headerlink" href="#compression" title="Permanent link">&para;</a></h3>
 <p><code>compression: zstd</code> makes tailor compress the finished artifact: IC writes the raw image, then tailor
 streams it through zstd and publishes <code>&lt;slug&gt;.&lt;ext&gt;.zst</code>, dropping the uncompressed original.</p>

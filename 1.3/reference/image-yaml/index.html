@@ -1411,10 +1411,32 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#interpolation-and-local-inputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interpolation and local inputs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tools-dir" class="md-nav__link">
     <span class="md-ellipsis">
       
         Tools dir
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#staging-extracted-artifacts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Staging extracted artifacts
       
     </span>
   </a>
@@ -1462,6 +1484,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Fragments">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#inline-match" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inline match:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1945,10 +1984,32 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#interpolation-and-local-inputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interpolation and local inputs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tools-dir" class="md-nav__link">
     <span class="md-ellipsis">
       
         Tools dir
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#staging-extracted-artifacts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Staging extracted artifacts
       
     </span>
   </a>
@@ -1996,6 +2057,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Fragments">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#inline-match" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inline match:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2114,7 +2192,7 @@
 <td><code>toolchain</code></td>
 <td>string or <code>{name, container, version?, tag?, pull?}</code></td>
 <td>no</td>
-<td>Workspace toolchain name or inline standalone toolchain. Defaults to workspace default or built-in <code>latest</code>; <code>pull</code> defaults to <code>missing</code>.</td>
+<td>Workspace toolchain name or inline toolchain. Defaults to workspace default or built-in <code>latest</code>; <code>pull</code> defaults to <code>missing</code>.</td>
 </tr>
 <tr>
 <td><code>toolsDir</code></td>
@@ -2136,7 +2214,7 @@
 </tr>
 <tr>
 <td><code>outputs</code></td>
-<td>list of output specs</td>
+<td>list of <code>{format, cosiCompressionLevel?, compression?}</code></td>
 <td>no</td>
 <td>Defaults from workspace or built-in <code>cosi</code>. One artifact per cell × output.</td>
 </tr>
@@ -2171,6 +2249,12 @@
 <td>Default: <code>customize</code>.</td>
 </tr>
 <tr>
+<td><code>outputArtifacts</code></td>
+<td><code>managed</code>, <code>scratch</code>, or <code>strip</code></td>
+<td>no</td>
+<td>Policy for unsigned cells using IC's <code>output-artifacts</code> preview flag. Overrides <code>defaults.outputArtifacts</code>; see <a href="#staging-extracted-artifacts">Staging extracted artifacts</a>.</td>
+</tr>
+<tr>
 <td><code>signing</code></td>
 <td><code>true</code> or profile id</td>
 <td>no</td>
@@ -2202,12 +2286,31 @@
 </tr>
 <tr>
 <td><code>config</code></td>
-<td>mapping or path string</td>
+<td>mapping</td>
 <td>conditional</td>
-<td>Required for <code>customize</code>, forbidden for <code>convert</code>. Opaque IC config.</td>
+<td>Inline IC config for <code>customize</code>. Path-string configs are not supported; <code>convert</code> does not use a config.</td>
 </tr>
 </tbody>
 </table>
+<p>Top-level keys are checked: an unknown tailor field is an error. Tailor does not validate the
+Image Customizer schema <em>inside</em> <code>config:</code>; use IC for that check.</p>
+<h2 id="interpolation-and-local-inputs">Interpolation and local inputs<a class="headerlink" href="#interpolation-and-local-inputs" title="Permanent link">&para;</a></h2>
+<p><code>params</code> values may be strings, numbers, or booleans. <code>${axis}</code> and <code>${param}</code> expand in <strong>string
+values</strong> of <code>config:</code> (not mapping keys); parameters may reference other parameters. Unknown names,
+unterminated expressions, and parameter cycles are errors. For example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">matrix</span><span class="p">:</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">arch</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">amd64</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">arm64</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nt">params</span><span class="p">:</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">hostLabel</span><span class="p">:</span><span class="w"> </span><span class="s">"node-${arch}"</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nt">config</span><span class="p">:</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="nt">os</span><span class="p">:</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="nt">hostname</span><span class="p">:</span><span class="w"> </span><span class="s">"${hostLabel}"</span>
+</code></pre></div>
+<p><code>base.oci.platform: "linux/${arch}"</code> also expands per cell. Relative <code>base.path</code>,
+<code>rpmSources</code>, and <code>extraDependencies</code> paths resolve from the image directory (for an inline
+workspace image, the workspace root). <code>extraDependencies</code> tracks IC-referenced scripts or files for
+incremental builds; <code>rpmSources</code> accepts RPM directories or <code>.repo</code> files and is passed as
+<code>--rpm-source</code>. Neither changes the IC config.</p>
 <h2 id="tools-dir">Tools dir<a class="headerlink" href="#tools-dir" title="Permanent link">&para;</a></h2>
 <p>Use <code>toolsDir:</code> when the image needs an external package-manager userspace for IC operations. The
 <code>source</code> is either a name from workspace <code>toolsDirSources:</code> or an inline container source. The
@@ -2216,36 +2319,74 @@ tools-dir is always bound <strong>writable</strong> as a per-cell disposable cop
 cannot work). <code>runtime.buildDirBase</code> defaults to <code>&lt;output&gt;/.tailor/build</code>, so no configuration is
 needed; set it to override the location. Inline sources
 accept the same <code>pull: always | missing | never</code> policy as workspace <code>toolsDirSources</code>; local-only
-images without a <code>RepoDigest</code> run by image <code>Id</code> and are not lockable. The inline IC
+images without a <code>RepoDigest</code> run by local image <code>Id</code> (not portable across machines). The inline IC
 <code>config.previewFeatures</code> list must include <code>tools-dir</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">toolsDir</span><span class="p">:</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">base</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nt">config</span><span class="p">:</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">previewFeatures</span><span class="p">:</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tools-dir</span>
-</code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">toolsDir</span><span class="p">:</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">source</span><span class="p">:</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">container</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">quay.io/fedora/fedora</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">tag</span><span class="p">:</span><span class="w"> </span><span class="s">"42"</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="nt">pull</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">missing</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nt">config</span><span class="p">:</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="nt">previewFeatures</span><span class="p">:</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tools-dir</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">base</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nt">config</span><span class="p">:</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="nt">previewFeatures</span><span class="p">:</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tools-dir</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">toolsDir</span><span class="p">:</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">source</span><span class="p">:</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nt">container</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">quay.io/fedora/fedora</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="nt">tag</span><span class="p">:</span><span class="w"> </span><span class="s">"42"</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="nt">pull</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">missing</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nt">config</span><span class="p">:</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="nt">previewFeatures</span><span class="p">:</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tools-dir</span>
 </code></pre></div>
 <p>tailor exports the source container to <code>runtime.imageCacheDir/tools-dirs/&lt;digest&gt;</code> and passes the
 translated <code>/host/...</code> path to customize passes only. It never emits <code>--tools-dir /</code>, and convert or
 inject-files passes do not receive the flag.</p>
+<h2 id="staging-extracted-artifacts">Staging extracted artifacts<a class="headerlink" href="#staging-extracted-artifacts" title="Permanent link">&para;</a></h2>
+<p>For an <strong>unsigned</strong> cell whose IC <code>config.previewFeatures</code> contains <code>output-artifacts</code>, tailor
+handles <code>config.output.artifacts</code> using <code>outputArtifacts</code> (or workspace
+<code>defaults.outputArtifacts</code>). The default is <code>managed</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nt">outputArtifacts</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">managed</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nt">config</span><span class="p">:</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">previewFeatures</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">output-artifacts</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">output</span><span class="p">:</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="nt">artifacts</span><span class="p">:</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">      </span><span class="nt">items</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">ukis</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">      </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./extracted</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>What happens to the IC <code>output.artifacts</code> block</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>managed</code> (default)</td>
+<td>Rewrite its <code>path</code> to <code>&lt;output-dir&gt;/&lt;slug&gt;.artifacts</code>, keep and chown the extracted files.</td>
+</tr>
+<tr>
+<td><code>scratch</code></td>
+<td>Rewrite its <code>path</code> to tailor-owned scratch beside the image definition; reclaim after the run.</td>
+</tr>
+<tr>
+<td><code>strip</code></td>
+<td>Remove the block and its <code>output-artifacts</code> preview flag before calling IC.</td>
+</tr>
+</tbody>
+</table>
+<p>The declared <code>path</code> is replaced for <code>managed</code> and <code>scratch</code>. Without the IC preview flag, tailor
+does not apply this policy. Signing has its own extraction/re-injection flow; see
+<a href="../../how-to/sign-an-image/">Sign an image</a>. <code>tailor render</code> and <code>export</code> write the <em>authored</em>
+config, not the temporary working copy used during execution.</p>
 <h2 id="extra-params">Extra params<a class="headerlink" href="#extra-params" title="Permanent link">&para;</a></h2>
 <p><code>extraParams:</code> passes extra flags straight through to Image Customizer, for experimental or
 non-standard IC builds that expose options tailor does not model. Each entry is a <code>param</code> flag with
 an optional <code>value</code>, joined with a single <code>=</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">extraParams</span><span class="p">:</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">param</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--experimental-thing</span><span class="w">   </span><span class="c1"># → argv token: --experimental-thing=fast</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fast</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">param</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--debug-stage</span><span class="w">          </span><span class="c1"># → bare flag: --debug-stage</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nt">extraParams</span><span class="p">:</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">param</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--experimental-thing</span><span class="w">   </span><span class="c1"># → argv token: --experimental-thing=fast</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fast</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">param</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--debug-stage</span><span class="w">          </span><span class="c1"># → bare flag: --debug-stage</span>
 </code></pre></div>
 <p>The flags are appended <strong>verbatim, after every flag tailor manages</strong>, to the <code>customize</code>/<code>convert</code>
 invocation (and to the signed-build <code>customize</code> pass). They are part of the incremental fingerprint,
@@ -2260,17 +2401,17 @@ owns those, and a duplicate would fight its own argument. Use the modelled field
 <h2 id="matrix">Matrix<a class="headerlink" href="#matrix" title="Permanent link">&para;</a></h2>
 <p><code>matrix:</code> declares the axes; their cartesian product (in declaration order) is the candidate cells.
 The optional <code>selectors:</code> block chooses which of those cells to actually build.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nt">matrix</span><span class="p">:</span><span class="w">                   </span><span class="c1"># axes only — order widest → most-specific (arch first)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">arch</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">amd64</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">arm64</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">edition</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lite</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">pro</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">channel</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">stable</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">edge</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nt">selectors</span><span class="p">:</span><span class="w">                </span><span class="c1"># omit entirely ⇒ build the full product</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="nt">include</span><span class="p">:</span><span class="w">                </span><span class="c1"># allowlist: keep cells matched by any selector (full product if absent)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> arch</span><span class="p">:</span><span class="w"> </span><span class="nv">amd64</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">                        </span><span class="c1"># every amd64 cell</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> arch</span><span class="p">:</span><span class="w"> </span><span class="nv">arm64</span><span class="p p-Indicator">,</span><span class="nt"> edition</span><span class="p">:</span><span class="w"> </span><span class="nv">lite</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">         </span><span class="c1"># plus the lite arm64 cells (channel expands)</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span><span class="nt">exclude</span><span class="p">:</span><span class="w">                </span><span class="c1"># denylist: then drop cells matched by any selector (exclude wins)</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> edition</span><span class="p">:</span><span class="w"> </span><span class="nv">pro</span><span class="p p-Indicator">,</span><span class="nt"> channel</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">stable</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">edge</span><span class="p p-Indicator">]</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># a value may be a list</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">matrix</span><span class="p">:</span><span class="w">                   </span><span class="c1"># axes only — order widest → most-specific (arch first)</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">arch</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">amd64</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">arm64</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">edition</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lite</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">pro</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="nt">channel</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">stable</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">edge</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="nt">selectors</span><span class="p">:</span><span class="w">                </span><span class="c1"># omit entirely ⇒ build the full product</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span><span class="nt">include</span><span class="p">:</span><span class="w">                </span><span class="c1"># allowlist: keep cells matched by any selector (full product if absent)</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> arch</span><span class="p">:</span><span class="w"> </span><span class="nv">amd64</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">                        </span><span class="c1"># every amd64 cell</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> arch</span><span class="p">:</span><span class="w"> </span><span class="nv">arm64</span><span class="p p-Indicator">,</span><span class="nt"> edition</span><span class="p">:</span><span class="w"> </span><span class="nv">lite</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">         </span><span class="c1"># plus the lite arm64 cells (channel expands)</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span><span class="nt">exclude</span><span class="p">:</span><span class="w">                </span><span class="c1"># denylist: then drop cells matched by any selector (exclude wins)</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> edition</span><span class="p">:</span><span class="w"> </span><span class="nv">pro</span><span class="p p-Indicator">,</span><span class="nt"> channel</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">stable</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">edge</span><span class="p p-Indicator">]</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># a value may be a list</span>
 </code></pre></div>
 <p>A <strong>selector</strong> is a partial assignment over the axes: each axis is pinned to a value or a <strong>list</strong> of
 values, and <strong>omitted axes match every value</strong>. The final cell set is the union of the <code>include</code>
@@ -2293,8 +2434,8 @@ never the host arch, so a workspace builds the same set everywhere. See
 <a href="../../explanation/target-architectures/">Target architectures</a>
 and <a href="../../how-to/cross-arch-building/">Cross-arch building</a>.</p>
 <h2 id="fragments">Fragments<a class="headerlink" href="#fragments" title="Permanent link">&para;</a></h2>
-<p>Per-cell deltas live in <code>by-*/</code> files whose <strong>path</strong> is the condition — no inline <code>match:</code> needed. A
-fragment applies to a cell when its path predicate holds:</p>
+<p>Per-cell deltas live in <code>by-*/</code> files. Their <strong>path</strong> supplies a condition; an optional inline
+<code>match:</code> adds another condition (it does not replace the path predicate):</p>
 <table>
 <thead>
 <tr>
@@ -2330,36 +2471,60 @@ fragment applies to a cell when its path predicate holds:</p>
 several values (a disjunction, in the axis's declared value order); a directory naming <strong>several</strong> axes
 takes exactly one value per axis, positionally, with the axes in matrix-declared order. <code>image.yaml</code> is the
 base (applies to every cell).</p>
-<p>Apply order is merge precedence (later wins for scalars, extends lists). Fragments are sorted by: <strong>arity</strong>
-(more axes apply later — a composite refines the singles it builds on), then <strong>axis-declaration order</strong>
-(cross-axis precedence follows the matrix), then <strong>breadth</strong> (a broader disjunction applies before a
-narrower single value on the same axis, so the more specific one wins). Run <code>tailor explain &lt;image&gt; --cell
-&lt;slug&gt;</code> to print the exact merge order for a cell. See <a href="../directives/">Merge directives</a> and
-<a href="../../explanation/merge-model/">Merge model</a> for the full model.</p>
+<h3 id="inline-match">Inline <code>match:</code><a class="headerlink" href="#inline-match" title="Permanent link">&para;</a></h3>
+<p>Inside a <code>by-*/*.yaml</code> fragment, a leaf mapping tests axis values (equality for a string,
+membership for a list); multiple keys in one leaf are ANDed. The special <code>feature</code> key tests the
+image's <code>features:</code> list (a list value matches <strong>any</strong> named feature). Combine leaves with
+<code>all: [&lt;predicate&gt;, ...]</code>, <code>any: [&lt;predicate&gt;, ...]</code>, and <code>not: &lt;predicate&gt;</code>; nesting is supported.
+Missing axes and disabled features do not match their leaf.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># by-arch/amd64.yaml</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nt">match</span><span class="p">:</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nt">all</span><span class="p">:</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">any</span><span class="p">:</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">channel</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">stable</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">feature</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">diagnostics</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">not</span><span class="p">:</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">        </span><span class="nt">variant</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">minimal</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="nt">config</span><span class="p">:</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">  </span><span class="nt">os</span><span class="p">:</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">    </span><span class="nt">hostname</span><span class="p">:</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">      </span><span class="nt">$set</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">diagnostic-amd64</span>
+</code></pre></div>
+<p>This applies only to <code>amd64</code> cells (the path), with a non-<code>minimal</code> variant and either
+<code>channel=stable</code> or the <code>diagnostics</code> feature. Inline <code>match:</code> is <strong>not</strong> a top-level
+<code>image.yaml</code> field, nor a substitute for declaring axes/features. It changes which cells receive
+this fragment, <strong>not</strong> its sort order: even complex matches retain their path-based precedence.
+<code>tailor explain &lt;image&gt; --cell &lt;slug&gt;</code> lists only fragments that actually apply; its reason label
+describes the path predicate. See <a href="../directives/#field-specific-merging">Field-specific merging</a>
+for which top-level fields a fragment may contribute.</p>
+<p>Apply order is merge precedence; <strong>conflicting plain scalars error</strong> rather than silently
+overriding. Fragments are sorted by <strong>arity</strong> (multi-axis composites after single-axis and feature
+fragments), then <strong>axis-declaration order</strong> (features follow matrix axes at the same arity), then
+<strong>breadth</strong> (broader disjunctions first). See <a href="../../explanation/merge-model/">Merge model</a>.</p>
 <h2 id="base-sources">Base sources<a class="headerlink" href="#base-sources" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nt">base</span><span class="p">:</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./bases/gizmo-amd64.img</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">base</span><span class="p">:</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">oci</span><span class="p">:</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nt">uri</span><span class="p">:</span><span class="w"> </span><span class="s">"registry.example/gizmo/base:edge"</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="nt">platform</span><span class="p">:</span><span class="w"> </span><span class="s">"linux/${arch}"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nt">base</span><span class="p">:</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">azureLinux</span><span class="p">:</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">"3.0"</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="nt">variant</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">minimal-os</span>
-</code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nt">base</span><span class="p">:</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nt">ref</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">baremetal</span><span class="w">          </span><span class="c1"># a named slot in tailor.yaml `baseImages:`</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./bases/gizmo-amd64.img</span>
 </code></pre></div>
-<p>For an <code>oci</code> or <code>azureLinux</code> base, tailor resolves the registry digest and passes IC a digest-pinned
-<code>--image oci:&lt;repo&gt;@sha256:…</code> (so the build is reproducible). Image Customizer downloads OCI input
-images behind a <strong>preview feature</strong>, and tailor never edits your IC <code>config:</code>, so you must enable it
-yourself in the image's <code>config:</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nt">config</span><span class="p">:</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="nt">previewFeatures</span><span class="p">:</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">input-image-oci</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nt">base</span><span class="p">:</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="nt">oci</span><span class="p">:</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">    </span><span class="nt">uri</span><span class="p">:</span><span class="w"> </span><span class="s">"registry.example/gizmo/base:edge"</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span><span class="nt">platform</span><span class="p">:</span><span class="w"> </span><span class="s">"linux/${arch}"</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nt">base</span><span class="p">:</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="nt">azureLinux</span><span class="p">:</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">"3.0"</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">    </span><span class="nt">variant</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">minimal-os</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nt">base</span><span class="p">:</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span><span class="nt">ref</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">baremetal</span><span class="w">          </span><span class="c1"># a named slot in tailor.yaml `baseImages:`</span>
+</code></pre></div>
+<p>For an <code>oci</code> or <code>azureLinux</code> base, tailor resolves a registry digest for the run and passes IC
+<code>--image oci:&lt;repo&gt;@sha256:…</code>. A tag may resolve to different bytes on a later run. Image
+Customizer downloads OCI inputs behind a <strong>preview feature</strong>, and tailor never edits your IC
+<code>config:</code>, so you must enable it yourself in the image's <code>config:</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nt">config</span><span class="p">:</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span><span class="nt">previewFeatures</span><span class="p">:</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">input-image-oci</span>
 </code></pre></div>
 <p>Registry bases also need an image cache directory; tailor defaults <code>runtime.imageCacheDir</code> to
 <code>&lt;workspace&gt;/.tailor/cache</code> when you set none (see <a href="../tailor-yaml/">tailor.yaml</a>).</p>
@@ -2371,11 +2536,11 @@ flow Trident needs — see <a href="../tailor-yaml/"><code>baseImages</code> in 
 and <a href="../../explanation/base-images/">Base images</a>.</p>
 <h2 id="inter-image-dependencies">Inter-image dependencies<a class="headerlink" href="#inter-image-dependencies" title="Permanent link">&para;</a></h2>
 <p>One image can build on another image in the same workspace. Today this is expressed as a <strong>base</strong>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># derived/image.yaml — customize another workspace image's output further</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nt">base</span><span class="p">:</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">base-os</span><span class="w">          </span><span class="c1"># a member image name</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span><span class="nt">output</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">raw</span><span class="w">             </span><span class="c1"># which producer output (format name); optional if it has one output</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">  </span><span class="nt">cell</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> flavor</span><span class="p">:</span><span class="w"> </span><span class="nv">min</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># pin producer axes this image doesn't share (see below)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># derived/image.yaml — customize another workspace image's output further</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="nt">base</span><span class="p">:</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">base-os</span><span class="w">          </span><span class="c1"># a member image name</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">  </span><span class="nt">output</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">raw</span><span class="w">             </span><span class="c1"># which producer output (format name); optional if it has one output</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">  </span><span class="nt">cell</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> flavor</span><span class="p">:</span><span class="w"> </span><span class="nv">min</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># pin producer axes this image doesn't share (see below)</span>
 </code></pre></div>
 <p><code>base: { image }</code> resolves, <strong>per cell</strong>, to the producer's published artifact for the paired cell,
 then behaves exactly like a <code>path</code> base. tailor builds the producer first: a single <code>tailor build</code>
@@ -2391,37 +2556,40 @@ all surfaced by <code>tailor validate</code>.</p>
 extension; tailor derives the extension (and appends <code>.zst</code> if that output is compressed). It is
 optional only when the producer declares a single output.</p>
 <p><code>dependsOn: [&lt;image&gt;, …]</code> declares an <strong>order-only</strong> dependency: the listed images build first, but
-they contribute nothing to this image's fingerprint. Use it when an image must run after another but
-references none of its output. (An <code>image</code> base or input already implies the edge — don't restate it.)</p>
+they contribute nothing to this image's fingerprint. Their enabled cells build without the
+consumer's axis/slug filters, including for <code>tailor build &lt;consumer&gt;</code>; fragment-skipped cells
+stay excluded. Use it when an image must run after another but references none of its output.
+(An <code>image</code> base or input already implies the edge — don't restate it.)</p>
 <h3 id="embedding-an-artifact-with-inputs">Embedding an artifact with <code>inputs:</code><a class="headerlink" href="#embedding-an-artifact-with-inputs" title="Permanent link">&para;</a></h3>
-<p>To consume a producer's artifact <em>inside</em> <code>config:</code> (e.g. as an IC <code>additionalFiles</code> source or a
-local <code>rpmSources</code> entry), declare it in <code>inputs:</code> and reference it by name as <code>${inputs.&lt;name&gt;}</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nt">inputs</span><span class="p">:</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">payload</span><span class="w">            </span><span class="c1"># the interpolation key</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">installer-payload</span><span class="w"> </span><span class="c1"># producer image</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span><span class="nt">output</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cosi</span><span class="w">             </span><span class="c1"># format name; optional if single-output</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">    </span><span class="nt">cell</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> flavor</span><span class="p">:</span><span class="w"> </span><span class="nv">min</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">    </span><span class="c1"># pin producer axes this image doesn't share</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="nt">config</span><span class="p">:</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">  </span><span class="nt">os</span><span class="p">:</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">    </span><span class="nt">additionalFiles</span><span class="p">:</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="s">"${inputs.payload}"</span><span class="w">   </span><span class="c1"># → the resolved producer artifact path</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">        </span><span class="nt">destination</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/images/payload.cosi</span>
+<p>To consume a producer's artifact <em>inside</em> <code>config:</code> (e.g. as an IC <code>additionalFiles</code> source),
+declare it in <code>inputs:</code> and reference it by name as <code>${inputs.&lt;name&gt;}</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nt">inputs</span><span class="p">:</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">payload</span><span class="w">            </span><span class="c1"># the interpolation key</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">installer-payload</span><span class="w"> </span><span class="c1"># producer image</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">    </span><span class="nt">output</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cosi</span><span class="w">             </span><span class="c1"># format name; optional if single-output</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="w">    </span><span class="nt">cell</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> flavor</span><span class="p">:</span><span class="w"> </span><span class="nv">min</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">    </span><span class="c1"># pin producer axes this image doesn't share</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="nt">config</span><span class="p">:</span>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="w">  </span><span class="nt">os</span><span class="p">:</span>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="w">    </span><span class="nt">additionalFiles</span><span class="p">:</span>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="s">"${inputs.payload}"</span><span class="w">   </span><span class="c1"># → the resolved producer artifact path</span>
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="w">        </span><span class="nt">destination</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/images/payload.cosi</span>
 </code></pre></div>
 <p><code>${inputs.&lt;name&gt;}</code> is substituted with the resolved producer artifact path (same per-cell pairing and
 <code>output</code>/<code>cell</code> rules as <code>base: { image }</code> above), and the artifact is content-hashed into the
 fingerprint — so a producer rebuild rebuilds this image, and you never hand-write a
 <code>../…/artifacts/…</code> path. A <code>${inputs.&lt;name&gt;}</code> that names no declared input is an error. <code>inputs</code>
-entries whose kind is <code>image</code> add a build-order edge; each input <code>name</code> is unique per image.</p>
+entries whose kind is <code>image</code> add a build-order edge; each input <code>name</code> is unique per image.
+Substitution applies only to <code>config:</code> values, <strong>not</strong> to <code>rpmSources</code> or other tailor-level paths.</p>
 <h2 id="output-spec">Output spec<a class="headerlink" href="#output-spec" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nt">outputs</span><span class="p">:</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cosi</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">    </span><span class="nt">cosiCompressionLevel</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">6</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"${name}-${arch}"</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vhd-fixed</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">    </span><span class="nt">compression</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">zstd</span><span class="w">      </span><span class="c1"># tailor compresses the artifact → &lt;slug&gt;.vhd.zst</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nt">outputs</span><span class="p">:</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cosi</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">    </span><span class="nt">cosiCompressionLevel</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">6</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vhd-fixed</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">    </span><span class="nt">compression</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">zstd</span><span class="w">      </span><span class="c1"># tailor compresses the artifact → &lt;slug&gt;.vhd.zst</span>
 </code></pre></div>
-<p><code>format</code> is required. <code>cosiCompressionLevel</code>, <code>compression</code>, and <code>name</code> are optional.</p>
+<p><code>format</code> is required. <code>cosiCompressionLevel</code> and <code>compression</code> are optional; there is no output
+<code>name</code> field. The cell slug determines the artifact name.</p>
 <h3 id="compression"><code>compression</code><a class="headerlink" href="#compression" title="Permanent link">&para;</a></h3>
 <p>Post-build compression tailor applies to the artifact. Image Customizer writes the raw image (e.g.
 <code>&lt;slug&gt;.vhd</code>); tailor then streams it through the codec and publishes <code>&lt;slug&gt;.vhd.zst</code>, removing the
