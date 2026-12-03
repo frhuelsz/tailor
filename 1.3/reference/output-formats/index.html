@@ -1467,6 +1467,18 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#optional-outputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional outputs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Optional outputs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#compression" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1474,6 +1486,11 @@
       
     </span>
   </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1834,6 +1851,18 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#optional-outputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional outputs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Optional outputs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#compression" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1841,6 +1870,11 @@
       
     </span>
   </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1930,6 +1964,10 @@ spec's <code>format</code> is <strong>required</strong>, and an unknown format i
 </thead>
 <tbody>
 <tr>
+<td><code>skip</code></td>
+<td>Default <code>false</code>. Omit this output unless an exact cell or paired dependency requests it; see below.</td>
+</tr>
+<tr>
 <td><code>cosiCompressionLevel</code></td>
 <td>COSI compression level. tailor passes IC <code>--cosi-compression-level</code> when set.</td>
 </tr>
@@ -1941,15 +1979,32 @@ spec's <code>format</code> is <strong>required</strong>, and an unknown format i
 </table>
 <p>There is no <code>name</code> output field: filenames come from the cell slug. Both <code>vhd</code> and <code>vhd-fixed</code>
 use <code>.vhd</code>; select a producer output by <strong>format</strong>, not extension.</p>
+<h2 id="optional-outputs">Optional outputs<a class="headerlink" href="#optional-outputs" title="Permanent link">&para;</a></h2>
+<p>Keep an intermediate format available without building it by default:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">outputs</span><span class="p">:</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cosi</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vhd</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">skip</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</code></pre></div>
+<p><code>tailor build gadget</code> and bulk builds select only COSI. Pinning axes does not opt in to VHD;
+request its exact cell instead, for example <code>tailor build gadget --cell gadget_amd64_vhd</code>
+or <code>tailor build gadget_amd64_vhd</code> for an image with no matrix.</p>
+<p>The same filtering applies to matrix, slugs, dry-run, validate, render, export and clean.
+A paired <code>base: {image: gadget, output: vhd}</code> or <code>inputs:</code> reference still schedules the required
+VHD before its consumer. Order-only <code>dependsOn</code> selects the producer's enabled outputs only.
+Unknown selectors and invalid dependency references remain errors.</p>
+<p>Output skip is independent of image/fragment skip: naming an image or pinning a skipped fragment
+does not opt in to its skipped outputs. An exact cell opts in to both. See
+<a href="../../how-to/skip-experimental-cells/">Skip experimental cells</a>.</p>
 <h3 id="compression">Compression<a class="headerlink" href="#compression" title="Permanent link">&para;</a></h3>
 <p><code>compression: zstd</code> makes tailor compress the finished artifact: IC writes the raw image, then tailor
 streams it through zstd and publishes <code>&lt;slug&gt;.&lt;ext&gt;.zst</code>, dropping the uncompressed original.</p>
 <p>Only the raw disk-image formats support it — <code>vhd</code>, <code>vhd-fixed</code>, <code>vhdx</code>, <code>qcow2</code>, <code>raw</code>,
 <code>baremetal-image</code>. It is rejected on <code>cosi</code> (IC already compresses it via <code>cosiCompressionLevel</code>),
 <code>iso</code> (would break bootability), and <code>pxe-dir</code>/<code>pxe-tar</code> (a directory / an already-gzipped tar).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">outputs</span><span class="p">:</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vhd-fixed</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">compression</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">zstd</span><span class="w">     </span><span class="c1"># → &lt;slug&gt;.vhd.zst</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">outputs</span><span class="p">:</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vhd-fixed</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nt">compression</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">zstd</span><span class="w">     </span><span class="c1"># → &lt;slug&gt;.vhd.zst</span>
 </code></pre></div>
 <p>Use <code>$replace</code> in a fragment when you want to swap inherited outputs instead of appending another output.</p>
 

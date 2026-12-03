@@ -1815,6 +1815,15 @@ it explicitly. <code>tailor list</code> marks the image <code>(skip)</code>.</p>
 valid; <code>tailor validate gizmo -s channel=edge</code> still renders that cell.</p>
 <p>Paired producer cells required through <code>base: {image}</code> or <code>inputs:</code> bypass fragment skips.
 Order-only <code>dependsOn</code> prerequisites bypass image-wide skip but retain fragment skips.</p>
+<p>To make only a file format opt-in, put <code>skip: true</code> on its output spec:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nt">outputs</span><span class="p">:</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cosi</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vhd</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="nt">skip</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</code></pre></div>
+<p>Naming the image or pinning axes still selects only COSI. An exact VHD slug opts in:
+<code>tailor build gizmo --cell gizmo_stable_amd64_vhd --dry-run</code> for the matrix above.
+Paired <code>base</code>/<code>inputs</code> references also opt in; order-only <code>dependsOn</code> retains output skips.</p>
 <p>See <a href="../../reference/image-yaml/#fragments">Image definition</a>.</p>
 
 

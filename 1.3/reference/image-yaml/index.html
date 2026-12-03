@@ -1556,6 +1556,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#skip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        skip
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#compression" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2129,6 +2140,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#skip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        skip
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#compression" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2214,9 +2236,9 @@
 </tr>
 <tr>
 <td><code>outputs</code></td>
-<td>list of <code>{format, cosiCompressionLevel?, compression?}</code></td>
+<td>list of <code>{format, skip?, cosiCompressionLevel?, compression?}</code></td>
 <td>no</td>
-<td>Defaults from workspace or built-in <code>cosi</code>. One artifact per cell × output.</td>
+<td>Defaults from workspace or built-in <code>cosi</code>. One artifact per cell × output; <code>skip: true</code> makes that output opt-in.</td>
 </tr>
 <tr>
 <td><code>base</code></td>
@@ -2590,6 +2612,12 @@ Substitution applies only to <code>config:</code> values, <strong>not</strong> t
 </code></pre></div>
 <p><code>format</code> is required. <code>cosiCompressionLevel</code> and <code>compression</code> are optional; there is no output
 <code>name</code> field. The cell slug determines the artifact name.</p>
+<h3 id="skip"><code>skip</code><a class="headerlink" href="#skip" title="Permanent link">&para;</a></h3>
+<p>Default <code>false</code>. An output with <code>skip: true</code> is omitted from ordinary selection, even when the image
+is named explicitly or axes are pinned. Select its exact slug with <code>--cell</code> (or <code>build &lt;slug&gt;</code>) to
+opt in. Paired <code>base</code>/<code>inputs</code> dependencies also opt in; order-only <code>dependsOn</code> does not.
+The same rule applies to workspace <code>defaults.outputs</code> and outputs added by fragments.
+See <a href="../output-formats/#optional-outputs">Optional outputs</a>.</p>
 <h3 id="compression"><code>compression</code><a class="headerlink" href="#compression" title="Permanent link">&para;</a></h3>
 <p>Post-build compression tailor applies to the artifact. Image Customizer writes the raw image (e.g.
 <code>&lt;slug&gt;.vhd</code>); tailor then streams it through the codec and publishes <code>&lt;slug&gt;.vhd.zst</code>, removing the
