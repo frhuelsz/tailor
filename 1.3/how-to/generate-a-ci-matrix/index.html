@@ -1793,13 +1793,23 @@ In a multi-image workspace, bare <code>--cell</code> may fail on an unrelated im
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>tailor<span class="w"> </span>matrix<span class="w"> </span>appliance<span class="w"> </span>--format<span class="w"> </span>ado
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>tailor<span class="w"> </span>matrix<span class="w"> </span>appliance<span class="w"> </span>--ado<span class="w"> </span>BUILD_MATRIX
 </code></pre></div>
-<p>The first emits a bare JSON object. The second emits an ADO <code>##vso[task.setvariable]</code> line
-for <code>BUILD_MATRIX</code> and fails on an empty selection. Each leg contains string variables
-<code>image</code>, <code>slug</code>, <code>format</code>, optionally <code>baseImage</code>, and <code>axis_&lt;axis&gt;</code> for each coordinate.
-ADO leg keys are sanitized (and disambiguated if needed); <strong>use the leg's <code>slug</code> value</strong> when
-invoking <code>tailor build</code>, not its sanitized key. <code>--ado</code> and <code>--format</code> cannot be combined.</p>
+<p>The first emits a JSON job matrix. The second wraps it in one ADO output-variable line and
+fails on an empty selection. Legs carry scalar JSON <code>TAILOR_WORK_ORDER</code>; consume it with
+<code>tailor build --work-order-inline "$TAILOR_WORK_ORDER"</code>, not the sanitized leg key.
+Dependencies stay together automatically. <code>--ado</code> and <code>--format</code> cannot be combined.</p>
+<p>For GitHub Actions:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>tailor matrix appliance derived --format github --max-jobs 2
+</code></pre></div>
+<p>This wraps the same job orders in an <code>include</code> array, with <code>job</code> and <code>TAILOR_WORK_ORDER</code>
+fields in each row. Publish the compact JSON through <code>$GITHUB_OUTPUT</code> and consume it with
+<code>fromJSON(needs.plan.outputs.matrix)</code>; no ADO command parsing or payload translation is needed.</p>
+<p>Add <code>--max-jobs N</code> to either job-output format to emit at most N jobs without splitting groups
+of interdependent images.
+This differs from ADO <code>maxParallel</code> or GitHub <code>max-parallel</code>; cells remain serial within a job.
+JSON/slugs inventories are unchanged. Existing per-cell ADO templates must migrate.
+See <a href="../build-work-orders/">Build work orders</a> for both workflow examples.</p>
 <p>Use <code>tailor export --check</code> separately if the pipeline consumes committed, rendered IC YAML;
-the matrix command only enumerates cells. See <a href="../export-configs-for-a-pipeline/">Export configs</a>
+matrix output does not replace that export gate. See <a href="../export-configs-for-a-pipeline/">Export configs</a>
 and the <a href="../../reference/cli/">CLI reference</a>.</p>
 
 

@@ -1421,10 +1421,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tailor-matrix-images-format-jsonslugsado" class="md-nav__link">
+  <a href="#tailor-matrix-images-format-jsonslugsadogithub" class="md-nav__link">
     <span class="md-ellipsis">
       
-        tailor matrix [images...] [--format json|slugs|ado]
+        tailor matrix [images...] [--format json|slugs|ado|github]
       
     </span>
   </a>
@@ -2131,10 +2131,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tailor-matrix-images-format-jsonslugsado" class="md-nav__link">
+  <a href="#tailor-matrix-images-format-jsonslugsadogithub" class="md-nav__link">
     <span class="md-ellipsis">
       
-        tailor matrix [images...] [--format json|slugs|ado]
+        tailor matrix [images...] [--format json|slugs|ado|github]
       
     </span>
   </a>
@@ -2416,6 +2416,7 @@ Without a manifest, a standalone <code>image.yaml</code> in the search directory
 <code>gizmo_pro_arm64_stable_cosi</code>) builds exactly that cell of its owning image, so you don't have to
 name the image and pass <code>--cell</code> — <code>tailor build &lt;slug&gt;</code> is shorthand for
 <code>tailor build &lt;image&gt; --cell &lt;slug&gt;</code>. Run <code>tailor slugs</code> to list cells.</p>
+<p>With <code>--cell</code>, name the owning image: an unqualified flag can fail on other workspace images.</p>
 <table>
 <thead>
 <tr>
@@ -2431,6 +2432,22 @@ name the image and pass <code>--cell</code> — <code>tailor build &lt;slug&gt;<
 <tr>
 <td><code>--cell SLUG</code></td>
 <td>Select exact cells by slug. Repeatable.</td>
+</tr>
+<tr>
+<td><code>-w</code>, <code>--work-order PATH</code></td>
+<td>Read YAML/JSON selection from a file relative to invocation CWD.</td>
+</tr>
+<tr>
+<td><code>--work-order-inline YAML_OR_JSON</code></td>
+<td>Read a YAML/JSON selection directly from the argument; blank values fail.</td>
+</tr>
+<tr>
+<td><code>--plan</code></td>
+<td>Print the dependency-complete offline schedule without writes; conflicts with <code>--dry-run</code>.</td>
+</tr>
+<tr>
+<td><code>--format text\|json</code></td>
+<td>Plan format (default text); explicit use requires <code>--plan</code>.</td>
 </tr>
 <tr>
 <td><code>--force</code></td>
@@ -2460,6 +2477,9 @@ name the image and pass <code>--cell</code> — <code>tailor build &lt;slug&gt;<
 </table>
 <p>Builds run sequentially. A hidden <code>--jobs</code> argument is accepted but has no scheduling effect; do
 not use it to request parallel builds.</p>
+<p>Order sources conflict with each other, positionals, <code>--cell</code>, <code>--select</code> and <code>--arch</code>.
+Operational flags still apply. Work-order exact slugs are additive; ordinary CLI filters still
+intersect. See <a href="../work-order/">Work-order reference</a>.</p>
 <h2 id="tailor-convert-input-to-format"><code>tailor convert &lt;input&gt; --to &lt;format&gt;</code><a class="headerlink" href="#tailor-convert-input-to-format" title="Permanent link">&para;</a></h2>
 <p>Convert a single image file to another format via Image Customizer (<code>convert</code>) — no workspace or
 config required. Writes the output beside the input by default (or to <code>-o</code>), owned by your user.</p>
@@ -2500,7 +2520,7 @@ config required. Writes the output beside the input by default (or to <code>-o</
 <p>See <a href="../../how-to/convert-an-image-format/">Convert an image format</a>.</p>
 <h2 id="tailor-validate-images"><code>tailor validate [images...]</code><a class="headerlink" href="#tailor-validate-images" title="Permanent link">&para;</a></h2>
 <p>Render every selected cell without building. Catches tailor-owned config and merge errors. Accepts <code>-s/--select</code> and <code>--cell</code>.</p>
-<h2 id="tailor-matrix-images-format-jsonslugsado"><code>tailor matrix [images...] [--format json|slugs|ado]</code><a class="headerlink" href="#tailor-matrix-images-format-jsonslugsado" title="Permanent link">&para;</a></h2>
+<h2 id="tailor-matrix-images-format-jsonslugsadogithub"><code>tailor matrix [images...] [--format json|slugs|ado|github]</code><a class="headerlink" href="#tailor-matrix-images-format-jsonslugsadogithub" title="Permanent link">&para;</a></h2>
 <p>Emit selected matrix cells. Default format is <code>json</code>.</p>
 <p>JSON entries contain <code>image</code>, <code>slug</code>, <code>axes</code>, and <code>format</code>, plus <code>baseImage</code> when the cell binds to a
 <code>baseImages:</code> catalogue slot.</p>
@@ -2518,18 +2538,30 @@ config required. Writes the output beside the input by default (or to <code>-o</
 </tr>
 <tr>
 <td><code>--format slugs</code></td>
-<td>One cell slug per line — feeds <code>tailor build --cell &lt;slug&gt;</code> directly.</td>
+<td>One cell slug per line — feeds <code>tailor build &lt;slug&gt;</code> directly.</td>
 </tr>
 <tr>
 <td><code>--format ado</code></td>
-<td>The bare Azure DevOps matrix object (<code>{ leg: { var: string, … } }</code>) for a pipeline <code>strategy.matrix</code>.</td>
+<td>Dependency-safe jobs carrying scalar JSON <code>TAILOR_WORK_ORDER</code> values; grouped automatically.</td>
+</tr>
+<tr>
+<td><code>--format github</code></td>
+<td>GitHub Actions <code>{"include":[{"job":"…","TAILOR_WORK_ORDER":"…"}]}</code> matrix using the same grouped work orders.</td>
 </tr>
 <tr>
 <td><code>--ado VAR_NAME</code></td>
 <td>Emit the ADO matrix wrapped in a <code>##vso[task.setvariable]</code> logging command that sets <code>VAR_NAME</code> (e.g. <code>BUILD_MATRIX</code>). Implies <code>--format ado</code> and conflicts with <code>--format</code>. An empty selection exits non-zero.</td>
 </tr>
+<tr>
+<td><code>--max-jobs N</code></td>
+<td>Positive job-count cap: combines independent groups of interdependent images, never splitting a group; largest-first by scheduled-cell count. Requires <code>--ado</code> or <code>--format ado\|github</code>. See <a href="../work-order/#job-grouping">Job grouping</a>.</td>
+</tr>
 </tbody>
 </table>
+<p>JSON/slugs remain cell inventories. Migrate old per-cell ADO consumers to
+<a href="../../how-to/build-work-orders/">work orders</a>.
+GitHub output fails if the generated matrix exceeds 256 jobs; cap it with <code>--max-jobs</code>.
+The command prints JSON only; publishing through <code>$GITHUB_OUTPUT</code> is the workflow's responsibility.</p>
 <h2 id="tailor-slugs-images"><code>tailor slugs [images...]</code><a class="headerlink" href="#tailor-slugs-images" title="Permanent link">&para;</a></h2>
 <p>Print one selected cell slug per line. Equivalent to <code>tailor matrix --format slugs</code>.</p>
 <h2 id="tailor-explain-imageslug"><code>tailor explain &lt;image|slug&gt;</code><a class="headerlink" href="#tailor-explain-imageslug" title="Permanent link">&para;</a></h2>
