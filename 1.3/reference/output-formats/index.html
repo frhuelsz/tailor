@@ -1950,7 +1950,7 @@ spec's <code>format</code> is <strong>required</strong>, and an unknown format i
 </tr>
 <tr>
 <td><code>baremetal-image</code></td>
-<td><code>.raw</code></td>
+<td><code>.cosi</code></td>
 </tr>
 </tbody>
 </table>
@@ -1978,7 +1978,9 @@ spec's <code>format</code> is <strong>required</strong>, and an unknown format i
 </tbody>
 </table>
 <p>There is no <code>name</code> output field: filenames come from the cell slug. Both <code>vhd</code> and <code>vhd-fixed</code>
-use <code>.vhd</code>; select a producer output by <strong>format</strong>, not extension.</p>
+use <code>.vhd</code>; both <code>cosi</code> and <code>baremetal-image</code> use <code>.cosi</code>. Select a producer output by <strong>format</strong>,
+not extension. <code>baremetal-image</code> retains its VHD-compatible contents; sharing the <code>.cosi</code> extension
+does not change the format passed to Image Customizer.</p>
 <h2 id="optional-outputs">Optional outputs<a class="headerlink" href="#optional-outputs" title="Permanent link">&para;</a></h2>
 <p>Keep an intermediate format available without building it by default:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">outputs</span><span class="p">:</span>
