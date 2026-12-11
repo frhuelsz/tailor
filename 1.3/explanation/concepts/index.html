@@ -1981,6 +1981,10 @@ See <a href="../target-architectures/">Target architectures</a>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>gizmo_lite_amd64_cosi
 </code></pre></div>
 <p>Axis values cannot contain <code>_</code>, because <code>_</code> separates slug components.</p>
+<p>Use <strong><code>${slug}</code> as the preferred unique identifier for an image build</strong> in <code>config:</code> values,
+especially auxiliary filenames. It includes the output format, so different formats do not
+reuse the same name. The name <code>slug</code> is reserved and cannot be an axis or parameter.
+See <a href="../../reference/image-yaml/#unique-build-identifiers-with-slug">Slug interpolation</a>.</p>
 <h2 id="fragments">Fragments<a class="headerlink" href="#fragments" title="Permanent link">&para;</a></h2>
 <p>Fragments are per-axis deltas:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>gizmo/

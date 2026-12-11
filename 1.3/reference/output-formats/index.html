@@ -1981,6 +1981,9 @@ spec's <code>format</code> is <strong>required</strong>, and an unknown format i
 use <code>.vhd</code>; both <code>cosi</code> and <code>baremetal-image</code> use <code>.cosi</code>. Select a producer output by <strong>format</strong>,
 not extension. <code>baremetal-image</code> retains its VHD-compatible contents; sharing the <code>.cosi</code> extension
 does not change the format passed to Image Customizer.</p>
+<p>For recipe-defined outputs such as package manifests, prefer
+<a href="../image-yaml/#unique-build-identifiers-with-slug"><code>${slug}</code></a> in the filename so each format
+writes a distinct file.</p>
 <h2 id="optional-outputs">Optional outputs<a class="headerlink" href="#optional-outputs" title="Permanent link">&para;</a></h2>
 <p>Keep an intermediate format available without building it by default:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">outputs</span><span class="p">:</span>

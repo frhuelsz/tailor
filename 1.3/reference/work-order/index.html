@@ -1970,6 +1970,8 @@ Dependency relationships form a directed acyclic graph, not necessarily a tree.<
 <p>All scheduled cells of an image stay together. For example, <code>base-os</code> and <code>derived</code> share a job
 when <code>derived</code> depends on <code>base-os</code>; an unrelated <code>appliance</code> image forms a separate group.
 <code>--max-jobs</code> can combine independent groups into fewer jobs, but never splits a group.</p>
+<p>Prefer <a href="../image-yaml/#unique-build-identifiers-with-slug"><code>${slug}</code></a> in auxiliary filenames to
+distinguish every output cell.</p>
 <p>See <a href="../../how-to/build-work-orders/">Build work orders</a> and the <a href="../cli/">CLI reference</a>.</p>
 
 
